@@ -1,33 +1,44 @@
-# Fontsource CN
+# Fontsource
 
-基于 [fontsource.org](https://fontsource.org/) 信息架构重构的中文站点：把开源字体打包为 npm 依赖，与站点同源加载。视觉采用「暖色印刷厂」方向——奶油纸底、暖墨、朱红、黄油黄与黄绿点缀。
+[![Generic badge](https://img.shields.io/badge/fontsource-passing-brightgreen)](https://github.com/fontsource/fontsource) [![Monthly NPM Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fapi.fontsource.org%2Fv1%2Fstats%2Fbadge%2Fnpm-monthly)](https://fontsource.org/docs/api/stats) [![Total NPM Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fapi.fontsource.org%2Fv1%2Fstats%2Fbadge%2Fnpm-total)](https://fontsource.org/docs/api/stats) [![Monthly jsDelivr Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fapi.fontsource.org%2Fv1%2Fstats%2Fbadge%2Fjsdelivr-monthly)](https://fontsource.org/docs/api/stats) [![Total jsDelivr Downloads](https://img.shields.io/endpoint?url=https%3A%2F%2Fapi.fontsource.org%2Fv1%2Fstats%2Fbadge%2Fjsdelivr-total)](https://fontsource.org/docs/api/stats) [![License](https://badgen.net/badge/license/MIT/green)](https://github.com/fontsource/fontsource/blob/main/LICENSE)
 
-## 页面
+一个持续更新的 monorepo，汇集了可自托管的开源字体，并将它们打包为独立的 NPM 包！
 
-- `/` — 落地页：实时可变字体样张、字体跑马灯、核心数据、五个自托管理由、三步快速开始、可变轴游乐场、精选字体、文档入口。
-- `/fonts` — 字体库：实时拉取 `api.fontsource.org` 的 3,300+ 字体目录，支持搜索、分类/语言/可变字体筛选、预览文本与字号、网格/列表视图、滚动加载。
-- `/fonts/:id` — 字体详情：实时样张（可编辑文字、字号、可变轴滑杆）、安装命令与 CSS、元数据、子集与外部链接。
-- `/docs` — 文档首页：深色 Hero、四张彩色章节卡与热门页面。
-- `/docs/*` — 中文文档（三栏布局）：入门 9 篇、框架指南 7 篇、API 与迁移，支持 `Ctrl K` 全文搜索、本页目录滚动高亮、复制/查看 Markdown、npm/yarn/pnpm/bun 切换与代码复制。
+完整文档与字体搜索目录见[此处](https://fontsource.org/)。
 
-## 技术栈
+##
 
-- React 19 + React Router 8 + Vite+（`vp`）
-- Tailwind CSS v4（设计令牌：奶油纸底 `#f4efe4`、暖墨 `#171310`、朱红 `#c8351f`、黄油黄 `#f4c95d`、黄绿 `#c9dd4b`、珊瑚 `#ff7a4d`）
-- 本地打包 15 个 `@fontsource(-variable)/*` 字体包；字体库其余字体按需从 jsDelivr 加载
-- 浅色 / 深色主题（`localStorage: fontsource-theme`）
+- 自托管字体可以**显著提升网站性能**：它省去了使用 Google Fonts 这类 CDN 时，额外的 DNS 解析与 TCP 连接建立所带来的延迟。正如[这里](https://github.com/HTTPArchive/almanac.httparchive.org/pull/607)和[这里](https://github.com/reactiflux/reactiflux.com/pull/21)的基准测试所示，这有助于避免简单网站出现翻倍的视觉加载时间。
 
-## 部署
+- 字体保持**版本锁定**。Google 经常[在不通知的情况下](https://github.com/google/fonts/issues/1307)推送字体更新，这可能会影响你正在运行的生产项目。请像管理其他 NPM 依赖一样管理你的字体。
 
-- 线上地址：https://fontsource.ndjp.net
-- 推送到 `main` 后由 GitHub Actions（`.github/workflows/deploy.yml`）构建并发布到 GitHub Pages；构建产物中的 `index.html` 会复制为 `404.html`，用于支持 SPA 深链接。
+- 坚持**隐私**。Google 确实会跟踪其字体的使用情况，对于极度关注隐私的人来说，自托管是一种替代方案。
 
-## 命令
+- 你的**字体可以离线加载**。这一特性对渐进式 Web 应用（PWA）以及网络受限或无法联网的场景非常有用。
 
-```sh
-pnpm dev       # 本地开发 http://127.0.0.1:5173
-pnpm build     # 生产构建
-pnpm preview   # 预览构建产物
-pnpm check     # 格式、Lint 与类型检查
-pnpm fmt       # 自动格式化
-```
+- **支持 Google Font 生态之外的字体**。本仓库持续收录[其他开源字体](https://github.com/fontsource/font-files)，欢迎贡献！
+
+## API
+
+请查看[此处](https://fontsource.org/docs/api/introduction)的文档。
+
+## 从旧版本迁移
+
+详情请参阅 [CHANGELOG.md](https://github.com/fontsource/fontsource/blob/main/CHANGELOG.md)。
+
+## 添加新字体
+
+对于不会由 Google 生态自动更新的开源字体，我们提供了一个通用打包器来为项目构建 CSS 文件。
+
+你可以通过创建一个 [issue](https://github.com/fontsource/fontsource/issues) 来提出请求！
+如果你希望自己提交 PR，请查看关于自行打包字体的文档：[此处](https://github.com/fontsource/font-files/blob/main/CONTRIBUTING.md)。
+
+## 许可协议
+
+请务必阅读你使用的每款字体的许可证。该合集里的大多数字体采用 SIL Open Font License v1.1，部分字体采用 Apache 2 许可证，Ubuntu 字体则采用 Ubuntu Font License v1.0。
+
+你可以在每个包的 `README.md` 中找到它们各自的许可证。
+
+## 其他说明
+
+[分享想法或报告问题](https://github.com/fontsource/fontsource/issues) · [支持 Fontsource](https://fontsource.org/support)
