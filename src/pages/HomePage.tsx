@@ -96,6 +96,10 @@ function useLandingStats(): LiveStats {
   return stats;
 }
 
+function formatCount(value: number, decimals: number): string {
+  return decimals > 0 ? value.toFixed(decimals) : Math.round(value).toLocaleString("en-US");
+}
+
 function CountUp({ value, className = "" }: { value: string; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const match = value.match(/^([\d,.]+)(.*)$/);
@@ -107,34 +111,43 @@ function CountUp({ value, className = "" }: { value: string; className?: string 
     typeof IntersectionObserver !== "undefined" &&
     typeof window !== "undefined" &&
     !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const [display, setDisplay] = useState(() => (animate ? "0" : value));
-  const started = useRef(false);
+  const [display, setDisplay] = useState(() => (animate ? formatCount(0, decimals) : value));
+  const visibleRef = useRef(false);
+  const currentRef = useRef(0);
 
   useEffect(() => {
     const node = ref.current;
     if (!node || !animate) return;
     let frame = 0;
+    const target = numeric;
     const run = () => {
-      if (started.current) return;
-      started.current = true;
+      const start = currentRef.current;
       const begin = performance.now();
       const duration = 1500;
       const tick = (now: number) => {
         const t = Math.min(1, (now - begin) / duration);
         const eased = 1 - Math.pow(1 - t, 3);
-        const current = numeric * eased;
-        setDisplay(
-          decimals > 0 ? current.toFixed(decimals) : Math.round(current).toLocaleString("en-US"),
-        );
-        if (t < 1) frame = window.requestAnimationFrame(tick);
+        const current = start + (target - start) * eased;
+        currentRef.current = current;
+        setDisplay(formatCount(current, decimals));
+        if (t < 1) {
+          frame = window.requestAnimationFrame(tick);
+        } else {
+          currentRef.current = target;
+        }
       };
       frame = window.requestAnimationFrame(tick);
     };
+    if (visibleRef.current) {
+      run();
+      return () => window.cancelAnimationFrame(frame);
+    }
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
-          run();
+          visibleRef.current = true;
           observer.disconnect();
+          run();
         }
       },
       { threshold: 0.35 },
@@ -148,7 +161,7 @@ function CountUp({ value, className = "" }: { value: string; className?: string 
 
   return (
     <span ref={ref} className={className}>
-      {display}
+      {animate ? display : value}
       {animate ? suffix : ""}
     </span>
   );
@@ -429,11 +442,11 @@ export function HomePage() {
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-white/45">
               <span className="flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#c9dd4b]" />
-                3,327 families
+                {stats.totalFonts.toLocaleString("en-US")} families
               </span>
               <span className="flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#ff7a4d]" />
-                956 variable
+                {stats.variableFonts.toLocaleString("en-US")} variable
               </span>
               <span className="flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#f4c95d]" />0 third-party requests

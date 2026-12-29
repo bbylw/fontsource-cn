@@ -71,7 +71,7 @@ export function Footer() {
             </p>
             <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 font-mono text-[11px] font-medium text-[#f8d98a]">
               <span className="pulse-dot" aria-hidden="true" />
-              3,327 FAMILIES · 956 VARIABLE
+              3,300+ FAMILIES · 950+ VARIABLE
             </p>
           </div>
 
