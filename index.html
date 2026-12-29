@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Fontsource — 将 3,300+ 款开源字体打包为 npm 依赖。与站点同源加载，更快、更私密、可离线。浏览字体库与中文文档。"
+    />
+    <meta name="theme-color" content="#625bf8" />
+    <title>Fontsource — 开源字体，装进 npm 依赖</title>
+    <script>
+      try {
+        const stored = localStorage.getItem("fontsource-theme");
+        if (stored === "dark") {
+          document.documentElement.classList.add("dark");
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

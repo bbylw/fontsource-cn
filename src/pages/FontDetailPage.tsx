@@ -1,0 +1,677 @@
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  Check,
+  Copy,
+  ExternalLink,
+  Layers,
+  Package,
+  Type,
+} from "lucide-react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { Link, useParams } from "react-router";
+import { CodeBlock } from "../components/CodeBlock";
+import { CATEGORY_LABELS, CJK_SUBSETS, getPoster } from "../data/fonts";
+import { fetchFontDetail, fetchVariableMeta } from "../lib/api";
+import { useCopy } from "../lib/clipboard";
+import { getBundledFont, loadPreviewStylesheet } from "../lib/fontLoader";
+import type { FontDetail, VariableFontMetadata } from "../types/fontsource";
+
+interface RuntimeAxis {
+  id: string;
+  label: string;
+  en: string;
+  min: number;
+  max: number;
+  step: number;
+  default: number;
+}
+
+const AXIS_LABELS: Record<string, { label: string; en: string }> = {
+  wght: { label: "字重", en: "Weight" },
+  wdth: { label: "字宽", en: "Width" },
+  opsz: { label: "光学尺寸", en: "Optical size" },
+  slnt: { label: "倾斜度", en: "Slant" },
+  ital: { label: "斜体", en: "Italic" },
+  CASL: { label: "随性度", en: "Casual" },
+  MONO: { label: "等宽比例", en: "Mono" },
+  CRSV: { label: "手写体", en: "Cursive" },
+  SOFT: { label: "柔和度", en: "Softness" },
+  WONK: { label: "俏皮度", en: "Wonk" },
+  GRAD: { label: "视觉灰度", en: "Grade" },
+  YTLC: { label: "小写高度", en: "Lowercase height" },
+};
+
+function formatValue(value: number, step: number): string {
+  if (Number.isInteger(value)) return String(value);
+  const digits = step >= 0.1 ? 1 : 2;
+  return String(Number(value.toFixed(digits)));
+}
+
+function defaultSample(font: FontDetail): string {
+  if (font.subsets.some((subset) => CJK_SUBSETS.includes(subset)))
+    return "风起于青萍之末，字随心生。";
+  if (font.category === "monospace") return "const font = 'Sphinx of black quartz';";
+  if (font.category === "icons") return "home search settings star";
+  return "Sphinx of black quartz, judge my vow.";
+}
+
+export function FontDetailPage() {
+  const { id = "" } = useParams();
+  return <FontDetailView key={id} id={id} />;
+}
+
+function FontDetailView({ id }: { id: string }) {
+  const bundled = getBundledFont(id);
+  const [detail, setDetail] = useState<FontDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [variableMeta, setVariableMeta] = useState<VariableFontMetadata | null>(null);
+  const [previewReady, setPreviewReady] = useState(Boolean(bundled));
+  const [previewFailed, setPreviewFailed] = useState(false);
+  const [size, setSize] = useState(48);
+  const [axisState, setAxisState] = useState<{
+    fontId: string;
+    values: Record<string, number>;
+  } | null>(null);
+  const { copied, copy } = useCopy();
+
+  useEffect(() => {
+    let alive = true;
+    void fetchFontDetail(id).then((data) => {
+      if (!alive) return;
+      setDetail(data);
+      setLoading(false);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [id]);
+
+  useEffect(() => {
+    if (!detail || !detail.variable) return;
+    let alive = true;
+    void fetchVariableMeta(detail.id).then((meta) => {
+      if (alive) setVariableMeta(meta);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [detail]);
+
+  useEffect(() => {
+    if (!detail || bundled) return;
+    let cancelled = false;
+    void (async () => {
+      let ok = false;
+      if (detail.variable) ok = await loadPreviewStylesheet(detail.id, true, true);
+      if (!ok) ok = await loadPreviewStylesheet(detail.id, detail.variable, false);
+      if (cancelled) return;
+      setPreviewReady(ok);
+      setPreviewFailed(!ok);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [detail, bundled]);
+
+  const runtimeAxes = useMemo<RuntimeAxis[]>(() => {
+    if (!detail || !detail.variable) return [];
+    const bundledFont = getBundledFont(detail.id);
+    if (bundledFont && bundledFont.axes.length > 0) {
+      return bundledFont.axes.map((axis) => ({
+        id: axis.id,
+        label: axis.label,
+        en: axis.en,
+        min: axis.min,
+        max: axis.max,
+        step: axis.step,
+        default: axis.default,
+      }));
+    }
+    if (!variableMeta) return [];
+    const axes = Object.entries(variableMeta.axes).map(([axisId, info]) => {
+      const min = Number(info.min);
+      const max = Number(info.max);
+      const stepRaw = Number(info.step);
+      const step = Number.isFinite(stepRaw) && stepRaw > 0 ? stepRaw : max - min <= 2 ? 0.01 : 1;
+      const def = Number(info.default);
+      return {
+        id: axisId,
+        label: AXIS_LABELS[axisId]?.label ?? axisId,
+        en: AXIS_LABELS[axisId]?.en ?? axisId,
+        min,
+        max,
+        step,
+        default: Number.isFinite(def) ? def : min,
+      };
+    });
+    return axes.sort((a, b) => (a.id === "wght" ? -1 : b.id === "wght" ? 1 : 0));
+  }, [detail, variableMeta]);
+
+  const axisValues = axisState && detail && axisState.fontId === detail.id ? axisState.values : {};
+  const setAxisValue = (axisId: string, value: number) => {
+    if (!detail) return;
+    setAxisState({ fontId: detail.id, values: { ...axisValues, [axisId]: value } });
+  };
+
+  const familyCss = detail
+    ? bundled
+      ? `"${bundled.cssFamily}", ${bundled.fallback}`
+      : detail.variable
+        ? `"${detail.family} Variable", "${detail.family}", sans-serif`
+        : `"${detail.family}", sans-serif`
+    : "sans-serif";
+  const italicOnly =
+    Boolean(bundled?.italicOnly) ||
+    Boolean(detail && detail.styles.length === 1 && detail.styles[0] === "italic");
+  const variation = runtimeAxes
+    .map((axis) => `"${axis.id}" ${formatValue(axisValues[axis.id] ?? axis.default, axis.step)}`)
+    .join(", ");
+  const pkgName = detail
+    ? detail.variable
+      ? `@fontsource-variable/${detail.id}`
+      : `@fontsource/${detail.id}`
+    : "";
+
+  const cssLine = detail
+    ? runtimeAxes.length > 0
+      ? `font-family: ${familyCss}; font-variation-settings: ${variation};`
+      : `font-family: ${familyCss};`
+    : "";
+  const cssFull = detail
+    ? runtimeAxes.length > 0
+      ? `.specimen {\n  font-family: ${familyCss};\n  font-variation-settings: ${variation};\n}`
+      : `.specimen {\n  font-family: ${familyCss};\n}`
+    : "";
+
+  const installPm = detail
+    ? [
+        `npm install ${pkgName}`,
+        `yarn add ${pkgName}`,
+        `pnpm add ${pkgName}`,
+        `bun add ${pkgName}`,
+      ].join("\n")
+    : "";
+
+  const poster = detail ? getPoster(detail) : null;
+
+  if (loading && !detail) {
+    return (
+      <div className="bg-bg">
+        <div className="wrap py-10">
+          <div className="space-y-4 rounded-[28px] bg-surface-2 p-8">
+            <span className="skeleton h-6 w-[120px]" />
+            <span className="skeleton h-16 w-[60%]" />
+            <span className="skeleton h-5 w-[420px] max-w-full" />
+          </div>
+          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+            <span className="skeleton h-[440px] w-full rounded-[28px]" />
+            <span className="skeleton h-[440px] w-full rounded-[28px]" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!detail || !poster) {
+    return (
+      <div className="bg-bg">
+        <div className="wrap py-20">
+          <div className="mx-auto max-w-xl rounded-[28px] border-[1.5px] border-dashed border-line-strong bg-surface px-6 py-16 text-center">
+            <p className="font-serif text-[52px] font-semibold italic leading-none text-accent-text">
+              Aa?
+            </p>
+            <p className="mt-4 text-[19px] font-bold text-ink">没有找到字体「{id}」</p>
+            <p className="mt-2 text-[14px] text-muted">
+              它可能不在 Fontsource 目录中，或者网络暂时不可用。
+            </p>
+            <Link to="/fonts" className="btn btn-primary mt-7">
+              <ArrowLeft size={15} />
+              返回字体库
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-bg">
+      {/* Poster hero */}
+      <section
+        className="grain relative overflow-hidden"
+        style={{ background: poster.bg, color: poster.fg }}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-25"
+          style={{
+            backgroundImage: `radial-gradient(${poster.fg} 1px, transparent 1.3px)`,
+            backgroundSize: "22px 22px",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="hollow-light pointer-events-none absolute -bottom-12 right-0 hidden select-none font-serif text-[280px] font-black italic leading-none lg:block"
+          style={{ WebkitTextStrokeColor: `${poster.fg}26` }}
+        >
+          Aa
+        </div>
+
+        <div className="wrap relative z-10 pb-32 pt-8 lg:pb-36 lg:pt-10">
+          <nav
+            className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] opacity-70"
+            aria-label="面包屑"
+          >
+            <Link to="/fonts" className="transition-opacity hover:opacity-100 hover:underline">
+              字体库
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span className="truncate opacity-80">{detail.family}</span>
+          </nav>
+
+          <div className="mt-8 flex flex-wrap items-end justify-between gap-8">
+            <div className="min-w-0 max-w-[820px]">
+              <div className="flex flex-wrap items-center gap-2">
+                {[
+                  CATEGORY_LABELS[detail.category] ?? detail.category,
+                  detail.variable ? "Variable" : "Static",
+                  detail.license,
+                  detail.type === "google" ? "Google Fonts" : "社区开源",
+                  ...(bundled?.zhName ? [bundled.zhName] : []),
+                ].map((badge) => (
+                  <span
+                    key={badge}
+                    className="inline-flex h-7 items-center rounded-full px-3 font-mono text-[10.5px] font-bold uppercase tracking-[0.08em]"
+                    style={{ background: `${poster.fg}1f`, color: poster.fg }}
+                  >
+                    {badge}
+                  </span>
+                ))}
+              </div>
+              <h1
+                className="mt-5 break-words text-[48px] leading-[0.98] tracking-[-0.03em] sm:text-[72px] lg:text-[88px]"
+                style={{
+                  fontFamily: familyCss,
+                  fontStyle: italicOnly ? "italic" : "normal",
+                  fontWeight: runtimeAxes.length > 0 ? 600 : 600,
+                  fontVariationSettings: variation || undefined,
+                }}
+              >
+                {detail.family}
+              </h1>
+              {bundled?.description ? (
+                <p className="mt-5 max-w-[600px] text-[15.5px] leading-[1.8] opacity-80">
+                  {bundled.description}
+                </p>
+              ) : (
+                <p className="mt-5 max-w-[600px] text-[15.5px] leading-[1.8] opacity-80">
+                  来自 Fontsource 的开源字体包，支持自托管、按需分片与版本锁定。
+                </p>
+              )}
+            </div>
+
+            <div className="flex flex-wrap gap-2.5">
+              <button
+                type="button"
+                onClick={() => void copy(`npm install ${pkgName}`)}
+                className="btn"
+                style={{ background: poster.fg, color: poster.bg }}
+              >
+                {copied ? <Check size={15} /> : <Copy size={14} />}
+                {copied ? "已复制安装命令" : "复制安装命令"}
+              </button>
+              <a
+                href={`https://www.npmjs.com/package/${pkgName}`}
+                target="_blank"
+                rel="noreferrer"
+                className="btn"
+                style={{
+                  borderColor: `${poster.fg}59`,
+                  color: poster.fg,
+                  background: `${poster.fg}14`,
+                }}
+              >
+                <ExternalLink size={15} />
+                npm
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Specimen overlapping the poster */}
+      <div className="wrap relative z-20 -mt-24 pb-20">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="min-w-0">
+            <div className="overflow-hidden rounded-[28px] border-[1.5px] border-[var(--tile-paper-border)] bg-surface shadow-[var(--shadow-float)]">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-7">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent-soft text-accent-text">
+                    <Type size={15} />
+                  </span>
+                  <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.16em] text-ink">
+                    Specimen <span className="text-faint">· 字体样张</span>
+                  </span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="hidden font-mono text-[10.5px] font-medium text-faint sm:inline">
+                    点击文字可编辑
+                  </span>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span className="whitespace-nowrap font-mono text-[10.5px] font-bold uppercase tracking-[0.1em] text-muted">
+                      字号
+                    </span>
+                    <input
+                      type="range"
+                      min={20}
+                      max={96}
+                      step={1}
+                      value={size}
+                      onChange={(event) => setSize(Number(event.target.value))}
+                      className="fs-range w-[108px]"
+                      aria-label="样张字号"
+                      style={{ "--fill": `${((size - 20) / 76) * 100}%` } as CSSProperties}
+                    />
+                    <span className="tabular w-10 whitespace-nowrap text-right font-mono text-[11.5px] font-bold text-ink">
+                      {size}px
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-3 sm:p-4">
+                <div
+                  className="relative flex min-h-[300px] items-center overflow-hidden rounded-[22px] px-5 py-10 sm:px-9"
+                  style={{ background: poster.bg, color: poster.fg }}
+                >
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 opacity-20"
+                    style={{
+                      backgroundImage: `radial-gradient(${poster.fg} 1px, transparent 1.3px)`,
+                      backgroundSize: "20px 20px",
+                    }}
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -bottom-8 -right-2 select-none font-serif text-[170px] font-black italic leading-none opacity-[0.12]"
+                    style={{ color: poster.fg }}
+                  >
+                    Aa
+                  </span>
+                  {!previewReady && !previewFailed ? (
+                    <div className="relative w-full space-y-3" aria-hidden="true">
+                      <span className="skeleton h-10 w-[86%]" />
+                      <span className="skeleton h-10 w-[62%]" />
+                    </div>
+                  ) : (
+                    <div
+                      key={detail.id}
+                      className="specimen-editable fade-swap relative w-full"
+                      contentEditable
+                      suppressContentEditableWarning
+                      spellCheck={false}
+                      role="textbox"
+                      aria-label="可编辑的字体预览文字"
+                      data-placeholder="输入任意文字…"
+                      style={{
+                        fontFamily: familyCss,
+                        fontSize: `${size}px`,
+                        lineHeight: 1.16,
+                        fontStyle: italicOnly ? "italic" : "normal",
+                        fontWeight: runtimeAxes.length > 0 ? undefined : 500,
+                        fontVariationSettings: variation || undefined,
+                        letterSpacing: detail.id === "inter" ? "-0.025em" : undefined,
+                        color: poster.fg,
+                      }}
+                    >
+                      {defaultSample(detail)}
+                    </div>
+                  )}
+                  {previewFailed ? (
+                    <span className="absolute bottom-3 right-4 font-mono text-[10.5px] opacity-60">
+                      预览字体加载失败，当前使用回退字体显示
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+
+              {runtimeAxes.length > 0 ? (
+                <div className="grid grid-cols-1 gap-x-8 gap-y-4 border-t border-line px-5 py-5 sm:grid-cols-2 sm:px-7">
+                  {runtimeAxes.map((axis) => {
+                    const value = axisValues[axis.id] ?? axis.default;
+                    const pct = ((value - axis.min) / (axis.max - axis.min)) * 100;
+                    return (
+                      <label key={axis.id} className="block">
+                        <span className="mb-1 flex items-center justify-between gap-2 text-[12.5px]">
+                          <span className="font-semibold text-ink-soft">
+                            {axis.label}
+                            <span className="ml-1.5 font-mono text-[10.5px] font-bold uppercase tracking-wide text-faint">
+                              {axis.id}
+                            </span>
+                          </span>
+                          <span className="tabular rounded-full bg-accent-soft px-2.5 py-0.5 font-mono text-[11px] font-bold text-accent-text">
+                            {formatValue(value, axis.step)}
+                          </span>
+                        </span>
+                        <input
+                          type="range"
+                          className="fs-range"
+                          min={axis.min}
+                          max={axis.max}
+                          step={axis.step}
+                          value={value}
+                          aria-label={`${axis.label} ${axis.id}`}
+                          onChange={(event) => setAxisValue(axis.id, Number(event.target.value))}
+                          style={{ "--fill": `${pct}%` } as CSSProperties}
+                        />
+                      </label>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center gap-2 border-t border-line px-5 py-4 sm:px-7">
+                  <span className="mr-1 font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted">
+                    字重 Weights
+                  </span>
+                  {detail.weights.map((weight) => (
+                    <span
+                      key={weight}
+                      className="rounded-full border border-line bg-surface-2 px-3 py-1 font-mono text-[12px] text-ink-soft"
+                      style={{ fontWeight: Math.min(weight, 900) }}
+                    >
+                      {weight}
+                    </span>
+                  ))}
+                  {detail.styles.includes("italic") ? (
+                    <span className="rounded-full border border-line bg-surface-2 px-3 py-1 text-[12px] italic text-ink-soft">
+                      Italic
+                    </span>
+                  ) : null}
+                </div>
+              )}
+
+              <div className="flex items-center gap-3 bg-[#171310] px-5 py-3.5 sm:px-7">
+                <span className="hidden font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#c9dd4b] sm:inline">
+                  CSS
+                </span>
+                <code className="min-w-0 flex-1 truncate font-mono text-[11.5px] text-[#b8ab98]">
+                  {cssLine}
+                </code>
+                <button
+                  type="button"
+                  onClick={() => void copy(cssFull)}
+                  aria-label={copied ? "已复制 CSS" : "复制 CSS"}
+                  className="flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-[#c9dd4b] px-3.5 font-mono text-[11px] font-bold text-[#171310] transition-colors hover:bg-[#dceb6e]"
+                >
+                  {copied ? <Check size={12} /> : <Copy size={12} />}
+                  复制 CSS
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-6 rounded-[24px] border-[1.5px] border-[var(--tile-paper-border)] bg-surface p-6 shadow-[var(--shadow-card)] sm:p-7">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="flex items-center gap-2.5 text-[17px] font-bold text-ink">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#c9dd4b] text-[#171310]">
+                    <Layers size={15} />
+                  </span>
+                  元数据 <span className="text-[12px] font-medium text-faint">Metadata</span>
+                </h2>
+                <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-faint">
+                  ID · {detail.id}
+                </span>
+              </div>
+
+              <dl className="mt-5 grid grid-cols-1 gap-x-10 gap-y-3.5 text-[13.5px] sm:grid-cols-2">
+                {[
+                  ["分类", CATEGORY_LABELS[detail.category] ?? detail.category],
+                  ["类型", detail.variable ? "可变字体 Variable" : "静态字体 Static"],
+                  ["字重", detail.weights.join(" · ")],
+                  ["样式", detail.styles.join(" / ")],
+                  ["许可", detail.license],
+                  ...(detail.version ? [["版本", detail.version]] : []),
+                  ...(detail.lastModified ? [["最近更新", detail.lastModified]] : []),
+                  ["来源", detail.type === "google" ? "Google Fonts" : "社区开源"],
+                ].map(([label, value]) => (
+                  <div
+                    key={label}
+                    className="flex items-start justify-between gap-4 border-b border-line-soft pb-3"
+                  >
+                    <dt className="shrink-0 font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-faint">
+                      {label}
+                    </dt>
+                    <dd className="break-words text-right font-semibold text-ink">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              <div className="mt-5">
+                <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-faint">
+                  子集 Subsets
+                  <span className="ml-1.5 text-accent-text">{detail.subsets.length}</span>
+                </p>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {detail.subsets.slice(0, 18).map((subset) => (
+                    <span
+                      key={subset}
+                      className="rounded-full bg-surface-2 px-2.5 py-1 font-mono text-[11px] font-medium text-muted"
+                    >
+                      {subset}
+                    </span>
+                  ))}
+                  {detail.subsets.length > 18 ? (
+                    <span className="px-1 py-1 font-mono text-[11px] text-faint">
+                      +{detail.subsets.length - 18}
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Sidebar */}
+          <aside className="min-w-0 space-y-5">
+            <div className="rounded-[24px] border-[1.5px] border-[var(--tile-paper-border)] bg-surface p-5 shadow-[var(--shadow-card)]">
+              <h2 className="flex items-center gap-2.5 text-[15px] font-bold text-ink">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent-soft text-accent-text">
+                  <Package size={15} />
+                </span>
+                安装 <span className="text-[12px] font-medium text-faint">Install</span>
+              </h2>
+              <p className="mt-3 break-all rounded-full bg-[#171310] px-4 py-2.5 font-mono text-[12px] font-semibold text-[#c9dd4b]">
+                {pkgName}
+              </p>
+              <div className="mt-4">
+                <CodeBlock code={installPm} lang="sh" pm wrap className="[&_pre]:text-[11.5px]" />
+              </div>
+              <p className="mb-2 mt-5 font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted">
+                在入口文件中引入
+              </p>
+              <CodeBlock
+                code={`import "${pkgName}";`}
+                lang="jsx"
+                filename="src/main.ts"
+                wrap
+                className="[&_pre]:text-[11.5px]"
+              />
+              <Link
+                to="/docs/getting-started/install"
+                className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-bold text-accent-text hover:underline"
+              >
+                阅读安装文档
+                <ArrowRight size={13} />
+              </Link>
+            </div>
+
+            <div className="tile-vermilion relative overflow-hidden rounded-[24px] p-6 text-white">
+              <div
+                aria-hidden="true"
+                className="dot-grid-dark pointer-events-none absolute inset-0 opacity-30"
+              />
+              <span className="relative inline-flex font-mono text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#c9dd4b]">
+                Fontsource Docs
+              </span>
+              <p className="relative mt-3 text-[19px] font-bold leading-snug">
+                想了解可变轴、子集与预加载？
+              </p>
+              <p className="relative mt-2 text-[13.5px] leading-relaxed text-white/75">
+                中文文档覆盖从安装到生产部署的完整流程。
+              </p>
+              <div className="relative mt-5 flex flex-wrap gap-2.5">
+                <Link to="/docs" className="btn btn-light h-10 px-4 text-[13px]">
+                  <BookOpen size={14} />
+                  打开文档
+                </Link>
+                <Link to="/fonts" className="btn btn-outline-light h-10 px-4 text-[13px]">
+                  更多字体
+                  <ArrowUpRight size={14} />
+                </Link>
+              </div>
+            </div>
+
+            <div className="rounded-[24px] border-[1.5px] border-[var(--tile-paper-border)] bg-surface p-5 shadow-[var(--shadow-card)]">
+              <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-faint">
+                外部链接 Links
+              </p>
+              <div className="mt-3 flex flex-col gap-2.5 text-[13.5px] font-semibold">
+                <a
+                  href={`https://www.npmjs.com/package/${pkgName}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center justify-between rounded-full border border-line px-4 py-2.5 text-ink-soft transition-colors hover:border-[var(--ink)] hover:text-ink"
+                >
+                  npm 包
+                  <ExternalLink size={13} className="text-faint" />
+                </a>
+                <a
+                  href={`https://cdn.jsdelivr.net/fontsource/css/${detail.id}${detail.variable ? ":vf" : ""}@latest/index.css`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center justify-between rounded-full border border-line px-4 py-2.5 text-ink-soft transition-colors hover:border-[var(--ink)] hover:text-ink"
+                >
+                  CDN CSS
+                  <ExternalLink size={13} className="text-faint" />
+                </a>
+                {detail.source ? (
+                  <a
+                    href={detail.source}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center justify-between rounded-full border border-line px-4 py-2.5 text-ink-soft transition-colors hover:border-[var(--ink)] hover:text-ink"
+                  >
+                    源码仓库
+                    <ExternalLink size={13} className="text-faint" />
+                  </a>
+                ) : null}
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  );
+}
