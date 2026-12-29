@@ -1,5 +1,6 @@
-import { Check, Copy, Pencil, ShieldCheck, Terminal } from "lucide-react";
+import { Check, Copy, Pencil, RotateCcw, ShieldCheck, Terminal } from "lucide-react";
 import { useMemo, useState, type CSSProperties } from "react";
+import { Link } from "react-router";
 import { BUNDLED, type AxisDef, type BundledFont } from "../data/fonts";
 import { useCopy } from "../lib/clipboard";
 
@@ -35,7 +36,7 @@ function packageName(font: BundledFont): string {
 }
 
 function installCommand(font: BundledFont): string {
-  return `npm install ${packageName(font)}`;
+  return `pnpm add ${packageName(font)}`;
 }
 
 function heroSliders(font: BundledFont): AxisDef[] {
@@ -50,6 +51,7 @@ export function Specimen() {
     Object.fromEntries(SPECIMEN_FONTS.map((font) => [font.id, defaultValues(font)])),
   );
   const [sizeIndex, setSizeIndex] = useState(1);
+  const [resetKey, setResetKey] = useState(0);
   const { copied, copy } = useCopy();
 
   const font = useMemo(
@@ -58,6 +60,11 @@ export function Specimen() {
   );
   const fontIndex = SPECIMEN_FONTS.findIndex((item) => item.id === font.id);
   const poster = font.poster;
+  const isPaper = poster.bg === "#ffffff";
+  const stageBg = isPaper ? "var(--tile-paper-bg)" : poster.bg;
+  const stageFg = isPaper ? "var(--tile-paper-fg)" : poster.fg;
+  const stageAccent = isPaper ? "var(--accent-text)" : poster.accent;
+
   const values = valuesByFont[font.id] ?? defaultValues(font);
   const sliders = heroSliders(font);
   const settings =
@@ -71,6 +78,12 @@ export function Specimen() {
       ...prev,
       [font.id]: { ...(prev[font.id] ?? defaultValues(font)), [axis.id]: value },
     }));
+  };
+
+  const resetCurrent = () => {
+    setValuesByFont((prev) => ({ ...prev, [font.id]: defaultValues(font) }));
+    setSizeIndex(1);
+    setResetKey((k) => k + 1);
   };
 
   return (
@@ -101,50 +114,65 @@ export function Specimen() {
       {/* Front specimen card */}
       <div className="relative z-10 mx-auto w-[90%] sm:w-[88%]">
         <div className="overflow-hidden rounded-[28px] border border-white/10 bg-surface shadow-[0_60px_110px_-44px_rgba(0,0,0,0.9)]">
-          <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-3.5">
+          <div className="flex items-center justify-between gap-2 px-5 pb-2 pt-3.5">
             <div className="flex items-center gap-2 font-mono text-[10.5px] font-bold uppercase tracking-[0.16em] text-muted">
               <span className="pulse-dot" aria-hidden="true" />
               Live Specimen
             </div>
-            <div
-              className="flex items-center gap-0.5 rounded-full bg-surface-2 p-0.5"
-              role="group"
-              aria-label="预览字号"
-            >
-              {SAMPLE_SIZES.map((size, index) => (
-                <button
-                  key={size}
-                  type="button"
-                  onClick={() => setSizeIndex(index)}
-                  aria-pressed={sizeIndex === index}
-                  aria-label={`预览字号 ${size}px`}
-                  className={`h-7 w-8 rounded-full text-[11.5px] font-bold transition-colors ${
-                    sizeIndex === index ? "bg-ink text-bg" : "text-muted hover:text-ink"
-                  }`}
-                >
-                  {["S", "M", "L"][index]}
-                </button>
-              ))}
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={resetCurrent}
+                title="重置样张与滑杆"
+                aria-label="重置样张与滑杆"
+                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+              >
+                <RotateCcw size={13} />
+              </button>
+              <div
+                className="flex items-center gap-0.5 rounded-full bg-surface-2 p-0.5"
+                role="group"
+                aria-label="预览字号"
+              >
+                {SAMPLE_SIZES.map((size, index) => (
+                  <button
+                    key={size}
+                    type="button"
+                    onClick={() => setSizeIndex(index)}
+                    aria-pressed={sizeIndex === index}
+                    aria-label={`预览字号 ${size}px`}
+                    className={`h-7 w-8 cursor-pointer rounded-full text-[11.5px] font-bold transition-colors ${
+                      sizeIndex === index ? "bg-ink text-bg" : "text-muted hover:text-ink"
+                    }`}
+                  >
+                    {["S", "M", "L"][index]}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
           <div
             key={font.id}
             className="fade-swap relative mx-3 min-h-[252px] overflow-hidden rounded-[20px] px-6 py-5 sm:px-7"
-            style={{ background: poster.bg, color: poster.fg }}
+            style={{
+              background: stageBg,
+              color: stageFg,
+              border: isPaper ? "1.5px solid var(--tile-paper-border)" : undefined,
+            }}
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 opacity-25"
+              className="pointer-events-none absolute inset-0 opacity-20"
               style={{
-                backgroundImage: `radial-gradient(${poster.fg} 1px, transparent 1.3px)`,
+                backgroundImage: `radial-gradient(currentColor 1px, transparent 1.3px)`,
                 backgroundSize: "18px 18px",
               }}
             />
             <div className="relative flex items-center justify-between gap-3">
               <span
                 className="font-mono text-[10px] font-bold uppercase tracking-[0.16em]"
-                style={{ color: poster.accent }}
+                style={{ color: stageAccent }}
               >
                 {poster.label}
               </span>
@@ -160,16 +188,17 @@ export function Specimen() {
               }`}
               style={{
                 fontFamily: familyStack,
-                fontStyle: font.id === "fraunces" ? "italic" : "normal",
+                fontStyle: font.id === "fraunces" || font.italicOnly ? "italic" : "normal",
+                fontWeight: font.italicOnly ? 400 : undefined,
                 fontVariationSettings: settings,
-                color: poster.fg,
+                color: stageFg,
               }}
             >
               {displayName}
             </div>
 
             <div
-              key={`${font.id}-${sizeIndex}`}
+              key={`${font.id}-${sizeIndex}-${resetKey}`}
               className="specimen-editable fade-swap relative mt-4 max-w-[94%]"
               contentEditable
               suppressContentEditableWarning
@@ -192,8 +221,8 @@ export function Specimen() {
 
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-9 -right-2 select-none font-serif text-[150px] font-black italic leading-none opacity-[0.12]"
-              style={{ color: poster.fg }}
+              className="pointer-events-none absolute -bottom-9 -right-2 select-none font-serif text-[150px] font-black italic leading-none opacity-[0.1]"
+              style={{ color: stageFg }}
             >
               Aa
             </span>
@@ -249,7 +278,7 @@ export function Specimen() {
               type="button"
               onClick={() => void copy(rule)}
               aria-label={copied ? "已复制 CSS" : "复制 CSS"}
-              className="flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 text-[11px] font-semibold text-ink-soft transition-colors hover:border-accent hover:text-accent-text"
+              className="flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 text-[11px] font-semibold text-ink-soft transition-colors hover:border-accent hover:text-accent-text"
             >
               {copied ? <Check size={12} /> : <Copy size={12} />}
               {copied ? "已复制" : "复制 CSS"}
@@ -280,7 +309,7 @@ export function Specimen() {
               type="button"
               onClick={() => setFontId(item.id)}
               aria-pressed={active}
-              className={`rounded-full border-[1.5px] px-3.5 py-1.5 text-[13.5px] leading-none transition-all duration-200 ${
+              className={`cursor-pointer rounded-full border-[1.5px] px-3.5 py-1.5 text-[13.5px] leading-none transition-all duration-200 ${
                 active
                   ? "border-white bg-white text-[#171310] shadow-[0_0_0_3px_rgba(201,221,75,0.9)]"
                   : "border-white/20 text-white/70 hover:border-white/60 hover:text-white"
@@ -288,7 +317,7 @@ export function Specimen() {
               style={{
                 fontFamily: familyStackFor(item),
                 fontStyle: item.italicOnly ? "italic" : "normal",
-                fontWeight: 500,
+                fontWeight: item.italicOnly ? 400 : 500,
                 fontVariationSettings: item.variable
                   ? item.axes.map((axis) => `"${axis.id}" ${axis.default}`).join(", ")
                   : undefined,
@@ -299,9 +328,16 @@ export function Specimen() {
           );
         })}
       </div>
-      <p className="relative z-10 mt-4 text-center font-mono text-[10.5px] tracking-wide text-white/40">
-        {installCommand(font)} · 由 {packageName(font)} 实时渲染
-      </p>
+      <div className="relative z-10 mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center font-mono text-[10.5px] tracking-wide text-white/45">
+        <span>{installCommand(font)}</span>
+        <span aria-hidden="true">·</span>
+        <Link
+          to={`/fonts/${font.id}`}
+          className="font-semibold text-[#c9dd4b] underline decoration-[#c9dd4b]/40 underline-offset-4 transition-colors hover:decoration-[#c9dd4b]"
+        >
+          查看详情
+        </Link>
+      </div>
     </div>
   );
 }

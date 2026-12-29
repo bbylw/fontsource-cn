@@ -305,7 +305,7 @@ function WallCard({
 export function HomePage() {
   const stats = useLandingStats();
   const [stepIndex, setStepIndex] = useState(0);
-  const [pmIndex, setPmIndex] = useState(0);
+  const [pmIndex, setPmIndex] = useState(2);
   const [resultWeight, setResultWeight] = useState(520);
   const [codeCopied, setCodeCopied] = useState(false);
   const { copy } = useCopy();

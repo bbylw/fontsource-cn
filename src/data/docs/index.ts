@@ -73,7 +73,7 @@ export function getDocHeadings(doc: DocPage): DocHeading[] {
     if ((block.kind === "h2" || block.kind === "h3" || block.kind === "h4") && headingId) {
       headings.push({
         id: headingId,
-        text: block.text,
+        text: stripInline(block.text),
         level: block.kind === "h2" ? 2 : block.kind === "h3" ? 3 : 4,
       });
     }
@@ -137,7 +137,7 @@ export interface SearchEntry {
   haystack: string;
 }
 
-function stripInline(text: string): string {
+export function stripInline(text: string): string {
   return text
     .replace(/\*\*([^*]+)\*\*/g, "$1")
     .replace(/`([^`]+)`/g, "$1")

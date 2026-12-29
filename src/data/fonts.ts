@@ -494,6 +494,7 @@ export const CATEGORY_LABELS: Record<string, string> = {
 
 export const SUBSET_LABELS: Record<string, string> = {
   all: "全部语言",
+  "zh-all": "全部中文 (简/繁/港)",
   "chinese-simplified": "简体中文",
   "chinese-traditional": "繁體中文",
   japanese: "日本語 Japanese",

@@ -1,8 +1,12 @@
 import { BookOpen, FileText, Search } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
-import { DocsSearch } from "../components/DocsSearch";
-import { DOC_PAGES, DOC_SECTIONS, getSectionDocs, type DocSectionId } from "../data/docs";
+import {
+  DOC_PAGES,
+  DOC_SECTIONS,
+  getSectionDocs,
+  stripInline,
+  type DocSectionId,
+} from "../data/docs";
 
 const SECTION_STYLES: Record<
   DocSectionId,
@@ -65,19 +69,9 @@ const HOT_DOCS = HOT_PATHS.map((path) => DOC_PAGES.find((doc) => doc.path === pa
 );
 
 export function DocsHomePage() {
-  const [searchOpen, setSearchOpen] = useState(false);
-  const closeSearch = useCallback(() => setSearchOpen(false), []);
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        setSearchOpen((open) => !open);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  const openDocsSearch = () => {
+    window.dispatchEvent(new CustomEvent("fontsource:open-search", { detail: { scope: "docs" } }));
+  };
 
   return (
     <div className="bg-bg">
@@ -122,8 +116,8 @@ export function DocsHomePage() {
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                onClick={() => setSearchOpen(true)}
-                className="flex h-12 w-full max-w-[420px] items-center gap-3 rounded-full border-[1.5px] border-white/15 bg-white/[0.06] px-5 text-left text-[14px] text-white/55 transition-colors hover:border-white/40 hover:text-white"
+                onClick={openDocsSearch}
+                className="flex h-12 w-full max-w-[420px] cursor-pointer items-center gap-3 rounded-full border-[1.5px] border-white/15 bg-white/[0.06] px-5 text-left text-[14px] text-white/55 transition-colors hover:border-white/40 hover:text-white"
               >
                 <Search size={17} className="shrink-0 text-[#c9dd4b]" aria-hidden="true" />
                 <span className="min-w-0 flex-1 truncate">搜索文档：安装、可变字体、预加载…</span>
@@ -264,7 +258,7 @@ export function DocsHomePage() {
                 {doc.title}
               </h3>
               <p className="mt-1.5 line-clamp-2 text-[13.5px] leading-relaxed text-muted">
-                {doc.description.replace(/\*\*|`/g, "")}
+                {stripInline(doc.description)}
               </p>
             </Link>
           ))}
@@ -278,7 +272,7 @@ export function DocsHomePage() {
           <div className="flex flex-wrap gap-2.5">
             <button
               type="button"
-              onClick={() => setSearchOpen(true)}
+              onClick={openDocsSearch}
               className="btn btn-ink h-10 px-4 text-[13px]"
             >
               <Search size={14} />
@@ -290,8 +284,6 @@ export function DocsHomePage() {
           </div>
         </div>
       </section>
-
-      {searchOpen ? <DocsSearch onClose={closeSearch} /> : null}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { Moon, Sun } from "lucide-react";
+import { Moon, Search, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useTheme } from "../lib/theme";
@@ -52,14 +52,18 @@ function NavItem({
   );
 }
 
-export function Header() {
+interface HeaderProps {
+  onOpenSearch?: () => void;
+}
+
+export function Header({ onOpenSearch }: HeaderProps) {
   const { theme, toggle } = useTheme();
   const { pathname } = useLocation();
-  const onHome = pathname === "/";
+  const hasDarkHero = pathname === "/" || pathname === "/fonts" || pathname === "/docs";
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    if (!onHome) return;
+    if (!hasDarkHero) return;
     let frame = 0;
     const update = () => setScrolled(window.scrollY > 40);
     frame = window.requestAnimationFrame(update);
@@ -72,9 +76,9 @@ export function Header() {
       window.cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
     };
-  }, [onHome]);
+  }, [hasDarkHero, pathname]);
 
-  const dark = onHome && !scrolled;
+  const dark = hasDarkHero && !scrolled;
   const isFonts = pathname.startsWith("/fonts");
   const isDocs = pathname.startsWith("/docs");
 
@@ -103,6 +107,23 @@ export function Header() {
             aria-hidden="true"
             className={`mx-1 hidden h-5 w-px sm:block ${dark ? "bg-white/15" : "bg-line"}`}
           />
+          {onOpenSearch ? (
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              aria-label="全局搜索（Ctrl+K）"
+              title="搜索字体与文档（Ctrl+K）"
+              className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border text-[13px] transition-colors ${
+                dark
+                  ? "border-white/15 bg-white/[0.06] text-white/75 hover:border-white/40 hover:text-white"
+                  : "border-line bg-surface-2 text-muted hover:border-[var(--ink)] hover:text-ink"
+              } w-9 justify-center md:w-auto md:px-3.5`}
+            >
+              <Search size={14} className="shrink-0" aria-hidden="true" />
+              <span className="hidden md:inline">搜索</span>
+              <span className={`kbd hidden md:inline-flex ${dark ? "kbd-on-dark" : ""}`}>⌘K</span>
+            </button>
+          ) : null}
           <Link
             to="/fonts"
             className={`btn hidden h-9 px-4 text-[13px] lg:inline-flex ${dark ? "btn-lime" : "btn-primary"}`}

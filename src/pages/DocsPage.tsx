@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import { ApiPlayground } from "../components/ApiPlayground";
 import { CodeBlock } from "../components/CodeBlock";
-import { DocsSearch } from "../components/DocsSearch";
 import {
   DOC_SECTIONS,
   docToMarkdown,
@@ -260,11 +259,14 @@ export function DocsPage() {
   const splat = params["*"] ?? "";
   const doc = getDocByPath(splat);
 
-  const [searchOpen, setSearchOpen] = useState(false);
   const [mdOpenPath, setMdOpenPath] = useState<string | null>(null);
   const [mobileNavPath, setMobileNavPath] = useState<string | null>(null);
   const [activeHeading, setActiveHeading] = useState<string | null>(null);
   const { copied, copy } = useCopy();
+
+  const openDocsSearch = () => {
+    window.dispatchEvent(new CustomEvent("fontsource:open-search", { detail: { scope: "docs" } }));
+  };
 
   const headings = useMemo(() => (doc ? getDocHeadings(doc) : []), [doc]);
   const neighbors = useMemo(() => (doc ? getNeighbors(doc) : {}), [doc]);
@@ -272,17 +274,6 @@ export function DocsPage() {
   const mdOpen = Boolean(doc && mdOpenPath === doc.path);
   const mobileNavOpen = Boolean(doc && mobileNavPath === doc.path);
   const currentHeading = activeHeading ?? headings[0]?.id ?? "";
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        setSearchOpen((open) => !open);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
 
   useEffect(() => {
     if (!doc) return;
@@ -320,7 +311,6 @@ export function DocsPage() {
     };
   }, [doc, headings]);
 
-  const closeSearch = useCallback(() => setSearchOpen(false), []);
   const closeMd = useCallback(() => setMdOpenPath(null), []);
 
   if (!doc) {
@@ -381,9 +371,9 @@ export function DocsPage() {
             </button>
             <button
               type="button"
-              onClick={() => setSearchOpen(true)}
+              onClick={openDocsSearch}
               aria-label="搜索文档"
-              className="flex h-9 w-9 shrink-0 items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.06] text-left text-[13px] text-white/55 transition-colors hover:border-white/45 hover:text-white sm:w-[250px] sm:justify-start sm:px-3.5 lg:w-[260px]"
+              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.06] text-left text-[13px] text-white/55 transition-colors hover:border-white/45 hover:text-white sm:w-[250px] sm:justify-start sm:px-3.5 lg:w-[260px]"
             >
               <Search size={15} className="shrink-0 text-[#c9dd4b]" />
               <span className="hidden min-w-0 flex-1 truncate sm:inline">搜索文档</span>
@@ -584,7 +574,6 @@ export function DocsPage() {
         </aside>
       </div>
 
-      {searchOpen ? <DocsSearch onClose={closeSearch} /> : null}
       {mdOpen ? <MarkdownModal doc={doc} onClose={closeMd} /> : null}
     </div>
   );

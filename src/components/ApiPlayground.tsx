@@ -1,11 +1,15 @@
-import { LoaderCircle, Send } from "lucide-react";
+import { Check, Copy, LoaderCircle, Send } from "lucide-react";
 import { useState } from "react";
 import { runApiQuery } from "../lib/api";
+import { useCopy } from "../lib/clipboard";
+import { highlightCode } from "../lib/highlight";
 
 const PRESETS = [
   { label: "查询字体", path: "/v1/fonts?id=cardo" },
+  { label: "思源黑体", path: "/v1/fonts?id=noto-sans-sc" },
   { label: "可变轴", path: "/v1/variable/inter" },
   { label: "npm 月下载", path: "/v1/stats/badge/npm-monthly" },
+  { label: "jsDelivr 统计", path: "/v1/stats/badge/jsdelivr-monthly" },
 ];
 
 interface QueryResult {
@@ -19,6 +23,7 @@ export function ApiPlayground() {
   const [path, setPath] = useState(PRESETS[0].path);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<QueryResult | null>(null);
+  const { copied, copy } = useCopy();
 
   const run = async (target?: string) => {
     const value = target ?? path;
@@ -47,7 +52,7 @@ export function ApiPlayground() {
               key={preset.path}
               type="button"
               onClick={() => void run(preset.path)}
-              className={`h-8 rounded-full border px-3.5 text-[12px] font-semibold transition-colors ${
+              className={`h-8 cursor-pointer rounded-full border px-3.5 text-[12px] font-semibold transition-colors ${
                 path === preset.path
                   ? "border-transparent bg-[#c9dd4b] text-[#171310]"
                   : "border-line text-muted hover:border-line-strong hover:text-ink"
@@ -87,7 +92,7 @@ export function ApiPlayground() {
 
       {result ? (
         <div className="code-panel">
-          <div className="flex items-center justify-between gap-3 px-4 pt-3 text-[12px]">
+          <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-2.5 text-[12px]">
             <span className="flex items-center gap-2 font-mono">
               <span
                 className={`inline-flex h-5 items-center rounded-full px-2.5 font-semibold ${
@@ -98,12 +103,20 @@ export function ApiPlayground() {
                   ? "NETWORK ERROR"
                   : `${result.status} ${result.ok ? "OK" : "ERROR"}`}
               </span>
-              <span className="text-slate-400">{result.elapsedMs} ms</span>
+              <span className="text-white/50">{result.elapsedMs} ms</span>
             </span>
-            <span className="hidden font-mono text-[11px] text-slate-500 sm:inline">JSON</span>
+            <button
+              type="button"
+              onClick={() => void copy(result.bodyText)}
+              aria-label={copied ? "已复制 JSON" : "复制 JSON"}
+              className="flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[#c9dd4b] px-3 font-mono text-[10.5px] font-bold uppercase tracking-[0.06em] text-[#171310] transition-colors hover:bg-[#dceb6e]"
+            >
+              {copied ? <Check size={12} /> : <Copy size={11} />}
+              {copied ? "已复制" : "复制 JSON"}
+            </button>
           </div>
-          <pre className="docs-scrollbar max-h-[320px] overflow-auto px-4 pb-4 pt-3 font-mono text-[12.5px] leading-[1.7] text-[#e6dccb]">
-            {result.bodyText}
+          <pre className="docs-scrollbar max-h-[340px] overflow-auto px-4 pb-4 pt-3 font-mono text-[12.5px] leading-[1.7] text-[#e6dccb]">
+            <code>{highlightCode(result.bodyText, "json")}</code>
           </pre>
         </div>
       ) : (

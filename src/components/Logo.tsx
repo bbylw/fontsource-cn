@@ -15,8 +15,8 @@ export function Logo({ className, compact = false }: LogoProps) {
       >
         <rect y="0.5" width="30" height="30" rx="4" fill="#c8351f"></rect>
         <path
-          fill-rule="evenodd"
-          clip-rule="evenodd"
+          fillRule="evenodd"
+          clipRule="evenodd"
           d="M11.7 7.7H20.1L22.5 7.7V13.1H20.1V10.1L11.7 10.1V14.3L17.1 14.3V16.7H11.7V20.9H13.5V23.3H11.7H9.3L7.5 23.3V20.9H9.3V16.7H7.5V14.3H9.3V10.1H7.5V7.7L9.3 7.7H11.7Z"
           fill="#fff"
         ></path>
@@ -34,8 +34,8 @@ export function Logo({ className, compact = false }: LogoProps) {
     >
       <rect y="0.5" width="30" height="30" rx="4" fill="#c8351f"></rect>
       <path
-        fill-rule="evenodd"
-        clip-rule="evenodd"
+        fillRule="evenodd"
+        clipRule="evenodd"
         d="M11.7 7.7H20.1L22.5 7.7V13.1H20.1V10.1L11.7 10.1V14.3L17.1 14.3V16.7H11.7V20.9H13.5V23.3H11.7H9.3L7.5 23.3V20.9H9.3V16.7H7.5V14.3H9.3V10.1H7.5V7.7L9.3 7.7H11.7Z"
         fill="#fff"
       ></path>

@@ -49,7 +49,11 @@ export function CodeBlock({
   wrap = false,
 }: CodeBlockProps) {
   const tabs = useMemo(() => (pm ? parsePmTabs(code) : null), [code, pm]);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(() => {
+    if (!tabs) return 0;
+    const pnpmIdx = tabs.findIndex((tab) => tab.id === "pnpm");
+    return pnpmIdx >= 0 ? pnpmIdx : 0;
+  });
   const { copied, copy } = useCopy();
 
   const safeIndex = tabs ? Math.min(activeIndex, tabs.length - 1) : 0;

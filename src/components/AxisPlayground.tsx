@@ -48,6 +48,7 @@ export function AxisPlayground() {
   const [valuesByFont, setValuesByFont] = useState<Record<string, Record<string, number>>>(() =>
     Object.fromEntries(PLAYGROUND_FONTS.map((font) => [font.id, defaultValues(font)])),
   );
+  const [resetKey, setResetKey] = useState(0);
   const { copied, copy } = useCopy();
 
   const font = useMemo(
@@ -55,6 +56,10 @@ export function AxisPlayground() {
     [fontId],
   );
   const poster = font.poster;
+  const isPaper = poster.bg === "#ffffff";
+  const stageBg = isPaper ? "var(--tile-paper-bg)" : poster.bg;
+  const stageFg = isPaper ? "var(--tile-paper-fg)" : poster.fg;
+  const stageAccent = isPaper ? "var(--accent-text)" : poster.accent;
   const values = valuesByFont[font.id] ?? defaultValues(font);
   const variation = variationString(font, values);
   const familyStack = `"${font.cssFamily}", ${font.fallback}`;
@@ -119,7 +124,10 @@ export function AxisPlayground() {
             </button>
             <button
               type="button"
-              onClick={() => setValues(defaultValues(font))}
+              onClick={() => {
+                setValues(defaultValues(font));
+                setResetKey((k) => k + 1);
+              }}
               className="btn btn-ghost-light h-11 text-[13.5px]"
             >
               <RotateCcw size={14} />
@@ -242,38 +250,48 @@ export function AxisPlayground() {
           <div className="flex min-w-0 flex-col">
             <div
               className="relative flex min-h-[480px] flex-1 flex-col justify-between overflow-hidden rounded-[28px] p-6 shadow-[0_50px_100px_-44px_rgba(0,0,0,0.9)] sm:p-9"
-              style={{ background: poster.bg, color: poster.fg }}
+              style={{
+                background: stageBg,
+                color: stageFg,
+                border: isPaper ? "1.5px solid var(--tile-paper-border)" : undefined,
+              }}
             >
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 opacity-25"
+                className="pointer-events-none absolute inset-0 opacity-20"
                 style={{
-                  backgroundImage: `radial-gradient(${poster.fg} 1px, transparent 1.3px)`,
+                  backgroundImage: `radial-gradient(currentColor 1px, transparent 1.3px)`,
                   backgroundSize: "22px 22px",
                 }}
               />
               <div className="relative flex items-center justify-between gap-3">
                 <span
                   className="font-mono text-[10.5px] font-bold uppercase tracking-[0.16em]"
-                  style={{ color: poster.accent }}
+                  style={{ color: stageAccent }}
                 >
                   {poster.label}
                 </span>
                 <span className="hidden font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] opacity-60 sm:inline">
-                  拖动左侧滑杆实时预览
+                  点击文字可编辑 · 拖动滑杆
                 </span>
               </div>
 
               <div
-                key={font.id}
+                key={`${font.id}-${resetKey}`}
                 data-axis-stage
-                className="fade-swap relative my-8 w-full select-none text-center leading-[1.02]"
+                contentEditable
+                suppressContentEditableWarning
+                spellCheck={false}
+                role="textbox"
+                aria-label="可编辑的可变字体预览文字"
+                data-placeholder="输入任意文字…"
+                className="specimen-editable fade-swap relative my-8 w-full text-center leading-[1.02]"
                 style={{
                   fontFamily: familyStack,
                   fontVariationSettings: variation,
                   fontSize: "clamp(42px, 6vw, 102px)",
                   letterSpacing: font.id === "inter" ? "-0.035em" : undefined,
-                  color: poster.fg,
+                  color: stageFg,
                 }}
               >
                 {PLAYGROUND_SAMPLES[font.id] ?? font.sample}
@@ -282,7 +300,7 @@ export function AxisPlayground() {
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute -bottom-10 -right-3 select-none font-serif text-[200px] font-black italic leading-none opacity-[0.1]"
-                style={{ color: poster.fg }}
+                style={{ color: stageFg }}
               >
                 {isCjk ? "字" : "Aa"}
               </span>

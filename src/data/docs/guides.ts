@@ -117,6 +117,11 @@ export const GUIDE_PAGES: DocPage[] = [
         kind: "p",
         text: "Vite 会自动重写包内 CSS 中的字体 URL，因此你不需要把文件复制到 `public/`，也不需要配置资源加载器。",
       },
+      {
+        kind: "note",
+        title: "Vite+ 同样零配置支持",
+        text: '如果你使用 **Vite+**（`vp dev` / `vp build`），引入方式与 Vite 完全一致——直接 `import "@fontsource-variable/*"`，无需额外插件或配置。',
+      },
       { kind: "h2", text: "预加载关键字体" },
       {
         kind: "p",

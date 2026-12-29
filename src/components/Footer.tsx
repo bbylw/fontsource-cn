@@ -11,7 +11,7 @@ const COLUMNS: {
     links: [
       { label: "全部字体", to: "/fonts" },
       { label: "可变字体", to: "/fonts?filter=variable" },
-      { label: "中文字体", to: "/fonts?subset=chinese-simplified" },
+      { label: "中文字体", to: "/fonts?subset=zh-all" },
       { label: "等宽字体", to: "/fonts?category=monospace" },
     ],
   },
@@ -121,7 +121,7 @@ export function Footer() {
 
       <div className="relative z-10 border-t border-white/10">
         <div className="wrap flex flex-col items-start gap-3 py-5 text-[12px] text-white/45 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 Fontsource CN · 基于 Fontsource 开源项目构建的中文站点</p>
+          <p>© 2026 Fontsource · 基于开源项目 fontsource/fontsource 构建</p>
           <div className="flex items-center gap-5">
             <p>所有字体均遵循各自的开源许可（OFL-1.1、Apache-2.0 等）</p>
             <button

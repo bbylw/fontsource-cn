@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
 type Lang = "sh" | "js" | "css" | "html" | "json" | "txt";
 
@@ -255,7 +255,8 @@ function highlightHtmlLine(line: string, key: string): ReactNode {
     const k = `${key}-${idx++}`;
     nodes.push(tok("tok-punc", m[1], `${k}-open`));
     nodes.push(tok("tok-tag", m[2], `${k}-tag`));
-    if (m[3]) nodes.push(highlightHtmlAttrs(m[3], `${k}-attrs`));
+    if (m[3])
+      nodes.push(<Fragment key={`${k}-attrs`}>{highlightHtmlAttrs(m[3], `${k}-attrs`)}</Fragment>);
     nodes.push(tok("tok-punc", m[4], `${k}-close`));
     last = m.index + m[0].length;
   }

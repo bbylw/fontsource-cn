@@ -1,4 +1,4 @@
-import { ChevronDown, LayoutGrid, List, LoaderCircle, Search, Sparkles } from "lucide-react";
+import { ChevronDown, LayoutGrid, List, LoaderCircle, Search, Sparkles, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useSearchParams } from "react-router";
 import { FontCard } from "../components/FontCard";
@@ -8,6 +8,8 @@ import { fetchAllFonts } from "../lib/api";
 import type { FontListItem } from "../types/fontsource";
 
 type SortMode = "popular" | "alpha" | "updated";
+
+const ZH_SUBSETS = ["chinese-simplified", "chinese-traditional", "chinese-hongkong"];
 
 function SelectField({
   value,
@@ -46,22 +48,36 @@ function SelectField({
 }
 
 export function FontsPage() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [fonts, setFonts] = useState<FontListItem[]>(FALLBACK_FONTS);
   const [live, setLive] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  const [query, setQuery] = useState(searchParams.get("q") ?? "");
+  const query = searchParams.get("q") ?? "";
+  const category = searchParams.get("category") ?? "all";
+  const subset = searchParams.get("subset") ?? "all";
+  const variableOnly =
+    searchParams.get("variable") === "true" || searchParams.get("filter") === "variable";
+  const sortParam = searchParams.get("sort");
+  const sort: SortMode = sortParam === "alpha" || sortParam === "updated" ? sortParam : "popular";
+
   const [previewText, setPreviewText] = useState("");
   const [previewSize, setPreviewSize] = useState(32);
-  const [category, setCategory] = useState(searchParams.get("category") ?? "all");
-  const [subset, setSubset] = useState(searchParams.get("subset") ?? "all");
-  const [variableOnly, setVariableOnly] = useState(
-    searchParams.get("variable") === "true" || searchParams.get("filter") === "variable",
-  );
-  const [sort, setSort] = useState<SortMode>("popular");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const sentinelRef = useRef<HTMLDivElement>(null);
+
+  const updateParam = (patch: Record<string, string | null>) => {
+    const next = new URLSearchParams(searchParams);
+    for (const [key, value] of Object.entries(patch)) {
+      if (!value || value === "all" || (key === "sort" && value === "popular")) {
+        next.delete(key);
+        if (key === "filter") next.delete("variable");
+      } else {
+        next.set(key, value);
+      }
+    }
+    setSearchParams(next, { replace: true });
+  };
 
   useEffect(() => {
     let alive = true;
@@ -94,7 +110,11 @@ export function FontsPage() {
     const list = fonts.filter((font) => {
       if (variableOnly && !font.variable) return false;
       if (category !== "all" && font.category !== category) return false;
-      if (subset !== "all" && !font.subsets.includes(subset)) return false;
+      if (subset === "zh-all") {
+        if (!font.subsets.some((s) => ZH_SUBSETS.includes(s))) return false;
+      } else if (subset !== "all" && !font.subsets.includes(subset)) {
+        return false;
+      }
       if (q) {
         const meta = CHINESE_FONT_META[font.id];
         const haystack = `${font.family} ${font.id} ${font.category} ${font.license} ${
@@ -148,10 +168,8 @@ export function FontsPage() {
   const hasFilters =
     Boolean(query.trim()) || category !== "all" || subset !== "all" || variableOnly;
   const resetFilters = () => {
-    setQuery("");
-    setCategory("all");
-    setSubset("all");
-    setVariableOnly(false);
+    setSearchParams({}, { replace: true });
+    setPreviewText("");
   };
 
   const sizeFill = `${((previewSize - 16) / (64 - 16)) * 100}%`;
@@ -215,12 +233,22 @@ export function FontsPage() {
               <span className="sr-only">搜索字体</span>
               <input
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="搜索字体 Search fonts"
+                onChange={(event) => updateParam({ q: event.target.value || null })}
+                placeholder="搜索字体名或中文别名…"
                 autoComplete="off"
                 spellCheck={false}
                 className="h-full w-full min-w-0 bg-transparent text-[14.5px] text-ink outline-none placeholder:text-faint"
               />
+              {query ? (
+                <button
+                  type="button"
+                  onClick={() => updateParam({ q: null })}
+                  aria-label="清空搜索"
+                  className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-faint hover:bg-hover-surface hover:text-ink"
+                >
+                  <X size={14} />
+                </button>
+              ) : null}
             </label>
 
             <div className="flex h-16 items-center gap-2 border-b border-line px-5 focus-within:bg-surface-2 lg:border-b-0 lg:border-r">
@@ -232,6 +260,16 @@ export function FontsPage() {
                 aria-label="预览文本"
                 className="h-full min-w-0 flex-1 bg-transparent text-[14.5px] text-ink outline-none placeholder:text-faint"
               />
+              {previewText ? (
+                <button
+                  type="button"
+                  onClick={() => setPreviewText("")}
+                  aria-label="清空预览文本"
+                  className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-faint hover:bg-hover-surface hover:text-ink"
+                >
+                  <X size={14} />
+                </button>
+              ) : null}
               <div className="relative shrink-0">
                 <select
                   value=""
@@ -280,23 +318,28 @@ export function FontsPage() {
           <div className="flex flex-wrap items-center gap-3 border-t border-line bg-surface-2/70 px-5 py-4">
             <SelectField
               value={category}
-              onChange={setCategory}
+              onChange={(value) => updateParam({ category: value })}
               ariaLabel="字体分类"
               className="w-[172px]"
               options={Object.entries(CATEGORY_LABELS).map(([value, label]) => ({ value, label }))}
             />
             <SelectField
               value={subset}
-              onChange={setSubset}
+              onChange={(value) => updateParam({ subset: value })}
               ariaLabel="语言与子集"
-              className="w-[172px]"
+              className="w-[192px]"
               options={Object.entries(SUBSET_LABELS).map(([value, label]) => ({ value, label }))}
             />
             <label className="flex h-10 cursor-pointer select-none items-center gap-2 rounded-full border-[1.5px] border-line bg-surface px-4 text-[13px] font-semibold text-ink-soft transition-colors hover:border-[var(--ink)]">
               <input
                 type="checkbox"
                 checked={variableOnly}
-                onChange={(event) => setVariableOnly(event.target.checked)}
+                onChange={(event) =>
+                  updateParam({
+                    filter: event.target.checked ? "variable" : null,
+                    variable: null,
+                  })
+                }
                 className="h-4 w-4 cursor-pointer accent-[var(--accent)]"
               />
               仅可变字体
@@ -305,7 +348,7 @@ export function FontsPage() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="ml-auto text-[13px] font-bold text-accent-text hover:underline"
+                className="ml-auto cursor-pointer text-[13px] font-bold text-accent-text hover:underline"
               >
                 清除筛选
               </button>
@@ -339,7 +382,7 @@ export function FontsPage() {
           <div className="flex flex-wrap items-center gap-3">
             <SelectField
               value={sort}
-              onChange={(value) => setSort(value as SortMode)}
+              onChange={(value) => updateParam({ sort: value })}
               ariaLabel="排序方式"
               className="w-[148px]"
               options={[
@@ -354,7 +397,7 @@ export function FontsPage() {
                 onClick={() => setViewMode("grid")}
                 aria-label="网格视图"
                 aria-pressed={viewMode === "grid"}
-                className={`flex h-8 w-9 items-center justify-center rounded-full transition-colors ${
+                className={`flex h-8 w-9 cursor-pointer items-center justify-center rounded-full transition-colors ${
                   viewMode === "grid" ? "bg-[#171310] text-[#c9dd4b]" : "text-muted hover:text-ink"
                 }`}
               >
@@ -365,7 +408,7 @@ export function FontsPage() {
                 onClick={() => setViewMode("list")}
                 aria-label="列表视图"
                 aria-pressed={viewMode === "list"}
-                className={`flex h-8 w-9 items-center justify-center rounded-full transition-colors ${
+                className={`flex h-8 w-9 cursor-pointer items-center justify-center rounded-full transition-colors ${
                   viewMode === "list" ? "bg-[#171310] text-[#c9dd4b]" : "text-muted hover:text-ink"
                 }`}
               >
@@ -383,7 +426,7 @@ export function FontsPage() {
             </p>
             <p className="mt-4 text-[17px] font-bold text-ink">没有找到匹配的字体</p>
             <p className="mt-2 text-[13.5px] text-muted">
-              试试更换关键词或放宽筛选条件，例如搜索「Noto」「Mono」或「中文」。
+              试试更换关键词或放宽筛选条件，例如搜索「Noto」「Mono」或「霞鹜文楷」。
             </p>
             <button type="button" onClick={resetFilters} className="btn btn-ink mt-6 h-11">
               清除全部筛选

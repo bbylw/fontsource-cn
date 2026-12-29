@@ -20,7 +20,7 @@ export function Reveal({ children, delay = 0, className = "" }: RevealProps) {
           observer.disconnect();
         }
       },
-      { rootMargin: "0px 0px -6% 0px" },
+      { rootMargin: "0px 0px 40px 0px", threshold: 0.01 },
     );
     observer.observe(node);
     return () => observer.disconnect();
