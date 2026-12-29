@@ -1,4 +1,4 @@
-import { CornerDownLeft, FileText, Search, X } from "lucide-react";
+import { FileText, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { DOC_PAGES, searchDocs, type SearchResult } from "../data/docs";
@@ -195,13 +195,6 @@ export function DocsSearch({ onClose }: DocsSearchProps) {
                           <Highlight text={result.snippet} query={query} />
                         </span>
                       </span>
-                      {selected ? (
-                        <CornerDownLeft
-                          size={14}
-                          className="mt-1.5 shrink-0 text-accent-text"
-                          aria-hidden="true"
-                        />
-                      ) : null}
                     </button>
                   </li>
                 );

@@ -1,15 +1,4 @@
-import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  Check,
-  Copy,
-  ExternalLink,
-  Layers,
-  Package,
-  Type,
-} from "lucide-react";
+import { BookOpen, Check, Copy, Layers, Package, Type } from "lucide-react";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Link, useParams } from "react-router";
 import { CodeBlock } from "../components/CodeBlock";
@@ -228,7 +217,6 @@ function FontDetailView({ id }: { id: string }) {
               它可能不在 Fontsource 目录中，或者网络暂时不可用。
             </p>
             <Link to="/fonts" className="btn btn-primary mt-7">
-              <ArrowLeft size={15} />
               返回字体库
             </Link>
           </div>
@@ -334,7 +322,6 @@ function FontDetailView({ id }: { id: string }) {
                   background: `${poster.fg}14`,
                 }}
               >
-                <ExternalLink size={15} />
                 npm
               </a>
             </div>
@@ -603,7 +590,6 @@ function FontDetailView({ id }: { id: string }) {
                 className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-bold text-accent-text hover:underline"
               >
                 阅读安装文档
-                <ArrowRight size={13} />
               </Link>
             </div>
 
@@ -628,7 +614,6 @@ function FontDetailView({ id }: { id: string }) {
                 </Link>
                 <Link to="/fonts" className="btn btn-outline-light h-10 px-4 text-[13px]">
                   更多字体
-                  <ArrowUpRight size={14} />
                 </Link>
               </div>
             </div>
@@ -645,7 +630,6 @@ function FontDetailView({ id }: { id: string }) {
                   className="flex items-center justify-between rounded-full border border-line px-4 py-2.5 text-ink-soft transition-colors hover:border-[var(--ink)] hover:text-ink"
                 >
                   npm 包
-                  <ExternalLink size={13} className="text-faint" />
                 </a>
                 <a
                   href={`https://cdn.jsdelivr.net/fontsource/css/${detail.id}${detail.variable ? ":vf" : ""}@latest/index.css`}
@@ -654,7 +638,6 @@ function FontDetailView({ id }: { id: string }) {
                   className="flex items-center justify-between rounded-full border border-line px-4 py-2.5 text-ink-soft transition-colors hover:border-[var(--ink)] hover:text-ink"
                 >
                   CDN CSS
-                  <ExternalLink size={13} className="text-faint" />
                 </a>
                 {detail.source ? (
                   <a
@@ -664,7 +647,6 @@ function FontDetailView({ id }: { id: string }) {
                     className="flex items-center justify-between rounded-full border border-line px-4 py-2.5 text-ink-soft transition-colors hover:border-[var(--ink)] hover:text-ink"
                   >
                     源码仓库
-                    <ExternalLink size={13} className="text-faint" />
                   </a>
                 ) : null}
               </div>

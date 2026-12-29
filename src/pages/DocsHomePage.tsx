@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, BookOpen, CornerDownLeft, FileText, Search } from "lucide-react";
+import { BookOpen, FileText, Search } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { DocsSearch } from "../components/DocsSearch";
@@ -131,9 +131,6 @@ export function DocsHomePage() {
               </button>
               <Link to="/docs/getting-started/introduction" className="btn btn-light">
                 从简介开始
-                <span className="btn-orb">
-                  <ArrowRight size={15} />
-                </span>
               </Link>
             </div>
 
@@ -207,10 +204,6 @@ export function DocsHomePage() {
                             {doc.titleEn}
                           </span>
                         </span>
-                        <ArrowUpRight
-                          size={15}
-                          className="shrink-0 opacity-40 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100"
-                        />
                       </Link>
                     </li>
                   ))}
@@ -228,7 +221,6 @@ export function DocsHomePage() {
                     className={`mt-6 inline-flex w-fit items-center gap-2 rounded-full border-[1.5px] border-current px-4 py-2 text-[13px] font-bold transition-colors ${style.linkHover}`}
                   >
                     从「{first.navTitle}」开始
-                    <ArrowRight size={14} />
                   </Link>
                 ) : null}
               </article>
@@ -263,12 +255,9 @@ export function DocsHomePage() {
               to={`/docs/${doc.path}`}
               className="group relative flex flex-col overflow-hidden rounded-[22px] border-[1.5px] border-line bg-surface p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--ink)] hover:shadow-[0_24px_48px_-26px_rgba(23,19,16,0.45)]"
             >
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
                 <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-accent-text">
                   {doc.titleEn}
-                </span>
-                <span className="orb h-8 w-8 border border-line bg-surface text-muted group-hover:border-transparent group-hover:bg-accent group-hover:text-white">
-                  <ArrowUpRight size={15} />
                 </span>
               </div>
               <h3 className="mt-3 text-[19px] font-bold text-ink transition-colors group-hover:text-accent-text">
@@ -294,13 +283,9 @@ export function DocsHomePage() {
             >
               <Search size={14} />
               搜索文档
-              <CornerDownLeft size={13} className="opacity-70" />
             </button>
             <Link to="/fonts" className="btn btn-secondary h-10 px-4 text-[13px]">
               浏览字体库
-              <span className="btn-orb h-6 w-6">
-                <ArrowRight size={13} />
-              </span>
             </Link>
           </div>
         </div>

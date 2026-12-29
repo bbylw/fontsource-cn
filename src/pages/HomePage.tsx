@@ -1,15 +1,4 @@
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  Check,
-  CloudOff,
-  Copy,
-  Gauge,
-  Lock,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+import { BookOpen, Check, CloudOff, Copy, Gauge, Lock, ShieldCheck, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router";
 import { AxisPlayground } from "../components/AxisPlayground";
@@ -210,15 +199,12 @@ function WallCard({
         >
           Aa
         </span>
-        <div className="relative flex items-center justify-between gap-4">
+        <div className="relative flex items-center gap-4">
           <span
             className="font-mono text-[11px] font-bold uppercase tracking-[0.18em]"
             style={{ color: poster.accent }}
           >
             {String(index + 1).padStart(2, "0")} — {poster.label}
-          </span>
-          <span className="orb h-10 w-10 bg-white/15 text-white group-hover:bg-[#c9dd4b] group-hover:text-[#171310]">
-            <ArrowUpRight size={18} />
           </span>
         </div>
 
@@ -261,23 +247,12 @@ function WallCard({
       style={style}
       className={`tile-hover group relative flex min-h-[212px] flex-col justify-between overflow-hidden rounded-[22px] p-5 ring-1 ring-black/5 hover:shadow-[0_26px_50px_-28px_rgba(23,19,16,0.6)] dark:ring-white/15 ${className}`}
     >
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex items-start gap-3">
         <span
           className="font-mono text-[10.5px] font-bold uppercase tracking-[0.16em] opacity-65"
           style={{ color: isPaper ? "var(--accent-text)" : poster.accent }}
         >
           {String(index + 1).padStart(2, "0")} — {poster.label}
-        </span>
-        <span
-          className="orb h-8 w-8"
-          style={{
-            background: isPaper
-              ? "var(--ink)"
-              : "color-mix(in srgb, currentColor 14%, transparent)",
-            color: isPaper ? "var(--bg)" : poster.fg,
-          }}
-        >
-          <ArrowUpRight size={15} />
         </span>
       </div>
 
@@ -440,9 +415,6 @@ export function HomePage() {
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <Link to="/fonts" className="btn btn-light">
                 浏览字体库
-                <span className="btn-orb">
-                  <ArrowRight size={15} />
-                </span>
               </Link>
               <Link to="/docs" className="btn btn-outline-light">
                 <BookOpen size={16} />
@@ -574,7 +546,6 @@ export function HomePage() {
                   className="mt-4 inline-flex items-center gap-1.5 text-[14px] font-bold text-accent-text hover:underline"
                 >
                   阅读文档原文
-                  <ArrowUpRight size={15} />
                 </Link>
               </div>
             </Reveal>
@@ -801,9 +772,6 @@ export function HomePage() {
             <Reveal delay={80}>
               <Link to="/docs/getting-started/install" className="btn btn-secondary h-11">
                 完整安装文档
-                <span className="btn-orb">
-                  <ArrowUpRight size={15} />
-                </span>
               </Link>
             </Reveal>
           </div>
@@ -855,14 +823,6 @@ export function HomePage() {
                           {item.desc}
                         </span>
                       </span>
-                      <ArrowUpRight
-                        size={18}
-                        className={`mt-1 shrink-0 transition-all ${
-                          active
-                            ? "text-[#c9dd4b]"
-                            : "text-faint group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent-text"
-                        }`}
-                      />
                     </button>
                   );
                 })}
@@ -1026,9 +986,6 @@ export function HomePage() {
             <Reveal delay={80}>
               <Link to="/fonts" className="btn btn-secondary h-11">
                 查看全部 {stats.totalFonts.toLocaleString("en-US")} 款字体
-                <span className="btn-orb">
-                  <ArrowRight size={15} />
-                </span>
               </Link>
             </Reveal>
           </div>
@@ -1084,9 +1041,6 @@ export function HomePage() {
             </ul>
             <Link to="/docs" className="btn btn-primary mt-9">
               打开文档
-              <span className="btn-orb">
-                <ArrowRight size={15} />
-              </span>
             </Link>
           </Reveal>
 
@@ -1205,9 +1159,6 @@ export function HomePage() {
                 <div className="mt-4 flex flex-wrap gap-3">
                   <Link to="/fonts" className="btn btn-light">
                     浏览字体库
-                    <span className="btn-orb">
-                      <ArrowRight size={15} />
-                    </span>
                   </Link>
                   <Link to="/docs" className="btn btn-outline-light">
                     <BookOpen size={16} />

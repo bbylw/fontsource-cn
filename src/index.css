@@ -339,31 +339,10 @@ body {
     cursor: default;
   }
 
-  .btn-orb {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    margin-right: -8px;
-    border-radius: 999px;
-    flex-shrink: 0;
-    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .btn:hover .btn-orb {
-    transform: translateX(3px);
-  }
-
   .btn-primary {
     background: var(--accent);
     color: #fff;
     box-shadow: 0 14px 30px -14px color-mix(in srgb, var(--accent) 80%, transparent);
-  }
-
-  .btn-primary .btn-orb {
-    background: rgba(255, 255, 255, 0.2);
-    color: #fff;
   }
 
   .btn-primary:hover {
@@ -376,11 +355,6 @@ body {
     color: var(--ink);
   }
 
-  .btn-secondary .btn-orb {
-    background: var(--accent);
-    color: #fff;
-  }
-
   .btn-secondary:hover {
     border-color: var(--ink);
   }
@@ -388,11 +362,6 @@ body {
   .btn-ink {
     background: var(--ink);
     color: var(--bg);
-  }
-
-  .btn-ink .btn-orb {
-    background: var(--lime);
-    color: #171310;
   }
 
   .btn-ink:hover {
@@ -405,11 +374,6 @@ body {
     color: #171310;
   }
 
-  .btn-lime .btn-orb {
-    background: #171310;
-    color: var(--lime);
-  }
-
   .btn-lime:hover {
     background: #dceb6e;
   }
@@ -417,11 +381,6 @@ body {
   .btn-light {
     background: #fff;
     color: #171310;
-  }
-
-  .btn-light .btn-orb {
-    background: #171310;
-    color: #fff;
   }
 
   .btn-light:hover {
@@ -535,24 +494,6 @@ body {
     background: #c8351f;
     color: #ffffff;
     border-color: #171310;
-  }
-
-  .orb {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 38px;
-    height: 38px;
-    border-radius: 999px;
-    flex-shrink: 0;
-    transition:
-      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-      background-color 0.2s ease,
-      color 0.2s ease;
-  }
-
-  .group:hover .orb {
-    transform: translate(3px, -3px);
   }
 
   /* ---------- Hero backdrop ---------- */

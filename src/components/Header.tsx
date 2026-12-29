@@ -1,4 +1,4 @@
-import { ArrowRight, Moon, Sun } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useTheme } from "../lib/theme";
@@ -108,7 +108,6 @@ export function Header() {
             className={`btn hidden h-9 px-4 text-[13px] lg:inline-flex ${dark ? "btn-lime" : "btn-primary"}`}
           >
             浏览字体
-            <ArrowRight size={14} />
           </Link>
           <button
             type="button"

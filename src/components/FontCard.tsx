@@ -1,4 +1,3 @@
-import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { CATEGORY_LABELS, CJK_SUBSETS } from "../data/fonts";
@@ -102,9 +101,6 @@ export function FontCard({
               sample
             )}
           </div>
-          <span className="orb hidden h-8 w-8 shrink-0 border border-line text-muted group-hover:border-transparent group-hover:bg-accent group-hover:text-white sm:inline-flex">
-            <ArrowUpRight size={15} />
-          </span>
         </Link>
       </div>
     );
@@ -116,12 +112,9 @@ export function FontCard({
         to={`/fonts/${font.id}`}
         className="group relative flex h-full min-h-[216px] flex-col justify-between overflow-hidden rounded-[22px] border-[1.5px] border-line bg-surface p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--ink)] hover:shadow-[0_26px_50px_-28px_rgba(23,19,16,0.45)]"
       >
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start gap-3">
           <span className="min-w-0 truncate whitespace-nowrap rounded-full bg-surface-2 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-muted transition-colors group-hover:bg-accent-soft group-hover:text-accent-text">
             {tag} · {categoryLabel}
-          </span>
-          <span className="orb h-8 w-8 border border-line bg-surface text-muted group-hover:border-transparent group-hover:bg-accent group-hover:text-white">
-            <ArrowUpRight size={15} />
           </span>
         </div>
 

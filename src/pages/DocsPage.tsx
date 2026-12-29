@@ -1,17 +1,4 @@
-import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  Check,
-  ChevronRight,
-  Copy,
-  ExternalLink,
-  FileText,
-  List,
-  Search,
-  X,
-} from "lucide-react";
+import { BookOpen, Check, Copy, FileText, List, Search, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import { ApiPlayground } from "../components/ApiPlayground";
@@ -79,11 +66,9 @@ function SidebarNav({ doc, onNavigate }: { doc: DocPage; onNavigate?: () => void
             className="flex items-center justify-between gap-2 rounded-full px-3.5 py-2 text-[13.5px] font-semibold text-ink-soft transition-colors hover:bg-hover-surface hover:text-ink"
           >
             <span className="flex min-w-0 items-baseline gap-2">
-              <span className="font-mono text-[10px] font-bold text-faint">↗</span>
               <span className="truncate">更新日志</span>
               <span className="truncate text-[11.5px] font-medium opacity-60">Changelog</span>
             </span>
-            <ExternalLink size={13} className="shrink-0 text-faint" />
           </a>
         </li>
       </ul>
@@ -210,14 +195,9 @@ function BlockView({ block, headingId }: { block: DocBlock; headingId?: string }
               to={item.to}
               className="group relative flex flex-col overflow-hidden rounded-[22px] border-[1.5px] border-[var(--tile-paper-border)] bg-surface p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-pop)]"
             >
-              <div className="flex items-center justify-between">
-                <span className="font-serif text-[24px] font-semibold italic leading-none text-accent-text">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span className="orb h-8 w-8 border border-line bg-surface text-muted group-hover:border-transparent group-hover:bg-accent group-hover:text-white">
-                  <ArrowUpRight size={15} />
-                </span>
-              </div>
+              <span className="font-serif text-[24px] font-semibold italic leading-none text-accent-text">
+                {String(index + 1).padStart(2, "0")}
+              </span>
               <h3 className="mt-4 text-[16.5px] font-bold text-ink transition-colors group-hover:text-accent-text">
                 {item.title}
                 <span className="ml-2 font-mono text-[10.5px] font-bold uppercase tracking-[0.08em] text-faint">
@@ -384,7 +364,7 @@ export function DocsPage() {
             <span className="hidden font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-white/35 sm:inline">
               {section?.labelEn}
             </span>
-            <ChevronRight size={13} className="hidden shrink-0 text-white/25 sm:block" />
+            <span className="hidden text-white/25 sm:inline">/</span>
             <span className="hidden truncate font-medium text-white/60 md:inline">{doc.title}</span>
           </div>
           <div className="flex shrink-0 items-center gap-2">
@@ -437,11 +417,11 @@ export function DocsPage() {
               <Link to="/docs" className="transition-colors hover:text-accent-text">
                 Docs
               </Link>
-              <ChevronRight size={12} />
+              <span className="text-faint">/</span>
               <span>
                 {section?.labelZh} {section?.labelEn}
               </span>
-              <ChevronRight size={12} />
+              <span className="text-faint">/</span>
               <span className="text-ink-soft">{doc.titleEn}</span>
             </nav>
 
@@ -498,7 +478,6 @@ export function DocsPage() {
                   className="group flex flex-col rounded-[22px] border-[1.5px] border-[var(--tile-paper-border)] bg-surface p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-pop)]"
                 >
                   <span className="flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-muted">
-                    <ArrowLeft size={13} />
                     上一页 Previous
                   </span>
                   <span className="mt-2.5 text-[17px] font-bold text-ink transition-colors group-hover:text-accent-text">
@@ -522,7 +501,6 @@ export function DocsPage() {
                   />
                   <span className="relative flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#c9dd4b]">
                     下一页 Next
-                    <ArrowRight size={13} />
                   </span>
                   <span className="relative mt-2.5 text-[17px] font-bold">
                     {neighbors.next.title}
@@ -576,7 +554,6 @@ export function DocsPage() {
                 className="flex items-center justify-between gap-2 text-[13px] font-medium text-muted transition-colors hover:text-accent-text"
               >
                 在 GitHub 上编辑此页
-                <ExternalLink size={13} />
               </a>
             </div>
 
@@ -601,7 +578,6 @@ export function DocsPage() {
                 className="relative mt-3.5 inline-flex items-center gap-1.5 rounded-full bg-[#171310] px-3.5 py-2 text-[12.5px] font-bold text-white transition-colors hover:bg-[#c8351f]"
               >
                 浏览字体库
-                <ArrowRight size={13} />
               </Link>
             </div>
           </div>
