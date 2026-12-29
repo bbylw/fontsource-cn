@@ -125,7 +125,7 @@ function CountUp({ value, className = "" }: { value: string; className?: string 
       const begin = performance.now();
       const duration = 1500;
       const tick = (now: number) => {
-        const t = Math.min(1, (now - begin) / duration);
+        const t = Math.min(1, Math.max(0, (now - begin) / duration));
         const eased = 1 - Math.pow(1 - t, 3);
         const current = start + (target - start) * eased;
         currentRef.current = current;

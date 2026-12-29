@@ -17,6 +17,11 @@
 - 本地打包 15 个 `@fontsource(-variable)/*` 字体包；字体库其余字体按需从 jsDelivr 加载
 - 浅色 / 深色主题（`localStorage: fontsource-theme`）
 
+## 部署
+
+- 线上地址：https://fontsource.ndjp.net
+- 推送到 `main` 后由 GitHub Actions（`.github/workflows/deploy.yml`）构建并发布到 GitHub Pages；构建产物中的 `index.html` 会复制为 `404.html`，用于支持 SPA 深链接。
+
 ## 命令
 
 ```sh
