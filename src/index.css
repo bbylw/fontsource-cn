@@ -156,6 +156,10 @@ body {
   outline-offset: 3px;
 }
 
+.surface-dark :focus-visible {
+  outline-color: var(--lime);
+}
+
 [id] {
   scroll-margin-top: 8.5rem;
 }
@@ -546,6 +550,10 @@ body {
 
   .doc-link:hover {
     text-decoration-color: currentColor;
+  }
+
+  .doc-link:active {
+    opacity: 0.72;
   }
 
   /* ---------- Code panel tokens ---------- */

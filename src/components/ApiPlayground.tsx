@@ -8,6 +8,7 @@ const PRESETS = [
   { label: "查询字体", path: "/v1/fonts?id=cardo" },
   { label: "思源黑体", path: "/v1/fonts?id=noto-sans-sc" },
   { label: "可变轴", path: "/v1/variable/inter" },
+  { label: "Registry 快照", path: "/v1/registry/revision" },
   { label: "npm 月下载", path: "/v1/stats/badge/npm-monthly" },
   { label: "jsDelivr 统计", path: "/v1/stats/badge/jsdelivr-monthly" },
 ];

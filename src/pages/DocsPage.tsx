@@ -49,9 +49,11 @@ function SidebarNav({ doc, onNavigate }: { doc: DocPage; onNavigate?: () => void
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <span className="truncate">{section.labelZh}</span>
-                  <span className="truncate text-[11.5px] font-medium opacity-60">
-                    {section.labelEn}
-                  </span>
+                  {section.labelEn !== section.labelZh ? (
+                    <span className="truncate text-[11.5px] font-medium opacity-60">
+                      {section.labelEn}
+                    </span>
+                  ) : null}
                 </span>
               </Link>
             </li>
@@ -409,7 +411,9 @@ export function DocsPage() {
               </Link>
               <span className="text-faint">/</span>
               <span>
-                {section?.labelZh} {section?.labelEn}
+                {section?.labelZh === section?.labelEn
+                  ? section?.labelZh
+                  : `${section?.labelZh} ${section?.labelEn}`}
               </span>
               <span className="text-faint">/</span>
               <span className="text-ink-soft">{doc.titleEn}</span>

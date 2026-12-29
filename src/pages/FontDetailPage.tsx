@@ -7,6 +7,7 @@ import { CATEGORY_LABELS, CJK_SUBSETS, getPoster } from "../data/fonts";
 import { fetchFontDetail, fetchVariableMeta } from "../lib/api";
 import { useCopy } from "../lib/clipboard";
 import { getBundledFont, loadPreviewStylesheet } from "../lib/fontLoader";
+import { getDefaultPreviewSample } from "../lib/previewText";
 import type { FontDetail, VariableFontMetadata } from "../types/fontsource";
 
 interface RuntimeAxis {
@@ -51,14 +52,6 @@ function formatValue(value: number, step: number): string {
   if (Number.isInteger(value)) return String(value);
   const digits = step >= 0.1 ? 1 : 2;
   return String(Number(value.toFixed(digits)));
-}
-
-function defaultSample(font: FontDetail): string {
-  if (font.subsets.some((subset) => CJK_SUBSETS.includes(subset)))
-    return "风起于青萍之末，字随心生。";
-  if (font.category === "monospace") return "const font = 'Sphinx of black quartz';";
-  if (font.category === "icons") return "home search settings star";
-  return "Sphinx of black quartz, judge my vow.";
 }
 
 function randomAxisValues(axes: RuntimeAxis[]): Record<string, number> {
@@ -547,7 +540,7 @@ function FontDetailView({ id }: { id: string }) {
                         color: heroFg,
                       }}
                     >
-                      {defaultSample(detail)}
+                      {getDefaultPreviewSample(detail, "long")}
                     </div>
                   )}
                   {previewFailed ? (
@@ -711,7 +704,7 @@ function FontDetailView({ id }: { id: string }) {
                           fontVariationSettings: variation || undefined,
                         }}
                       >
-                        {defaultSample(detail)}
+                        {getDefaultPreviewSample(detail, "long")}
                       </span>
                     </button>
                   ))}

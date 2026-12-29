@@ -614,25 +614,25 @@ export function HomePage() {
               </article>
             </Reveal>
 
-            {/* 02 Version control — ink */}
+            {/* 02 Version locking — ink */}
             <Reveal delay={80} className="h-full lg:col-span-2">
               <article className="tile-ink tile-hover relative flex h-full flex-col overflow-hidden rounded-[26px] p-7 hover:shadow-[0_34px_64px_-32px_rgba(23,19,16,0.8)]">
                 <div className="flex items-center justify-between gap-4">
                   <span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#c9dd4b]">
-                    02 — Version control
+                    02 — Version Locking
                   </span>
                   <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-[#c9dd4b]">
                     <Lock size={19} />
                   </span>
                 </div>
                 <h3 className="mt-6 text-[24px] font-bold tracking-tight text-white">
-                  版本控制
+                  版本锁定
                   <span className="ml-2 text-[13px] font-medium text-white/45">
-                    Version control
+                    Version Locking
                   </span>
                 </h3>
                 <p className="mt-2.5 text-[14px] leading-relaxed text-white/65">
-                  像管理其他依赖一样管理字体。锁定包版本，就能精确控制站点何时采用字体的更新。
+                  避免上游静默更新影响线上站点（如字重变更）。像管理其他依赖一样锁定字体包版本。
                 </p>
                 <div className="mt-auto pt-6">
                   <div className="rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3.5 font-mono text-[11.5px] leading-[1.9]">
@@ -663,7 +663,7 @@ export function HomePage() {
                   <span className="ml-2 text-[13px] font-medium opacity-50">Privacy</span>
                 </h3>
                 <p className="mt-2.5 text-[14px] leading-relaxed opacity-75">
-                  访客可以直接从你的站点加载字体，无需向任何第三方字体服务商发送请求。
+                  同源提供字体，没有任何第三方服务商会收到访客的 IP 地址或 HTTP 请求头。
                 </p>
                 <div className="mt-auto flex items-end gap-3 pt-6">
                   <span className="font-serif text-[92px] font-semibold leading-[0.75] tracking-tight">
@@ -694,7 +694,7 @@ export function HomePage() {
                   <span className="ml-2 text-[13px] font-medium text-muted">Offline</span>
                 </h3>
                 <p className="mt-2.5 text-[14px] leading-relaxed text-muted">
-                  当应用缓存了字体文件与样式表之后，自托管字体在离线状态下同样可以正常工作。
+                  构建 PWA 时，可将字体文件与样式表和应用的其余资源一起缓存，实现可靠离线加载。
                 </p>
                 <div className="mt-auto flex flex-wrap gap-2 pt-6">
                   <span className="rounded-full bg-[#171310] px-3.5 py-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#c9dd4b]">

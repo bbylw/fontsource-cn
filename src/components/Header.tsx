@@ -1,4 +1,4 @@
-import { Moon, Search, Sun } from "lucide-react";
+import { Heart, Moon, Search, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useTheme } from "../lib/theme";
@@ -85,7 +85,7 @@ export function Header({ onOpenSearch }: HeaderProps) {
   return (
     <header
       className={`sticky top-0 z-50 transition-colors duration-300 ${
-        dark ? "bg-[#171310] text-white" : "border-b border-line bg-surface text-ink"
+        dark ? "surface-dark bg-[#171310] text-white" : "border-b border-line bg-surface text-ink"
       }`}
     >
       <div className="wrap flex h-[68px] items-center justify-between gap-3">
@@ -102,6 +102,18 @@ export function Header({ onOpenSearch }: HeaderProps) {
           <nav aria-label="主导航" className="flex items-center gap-0.5 sm:gap-1">
             <NavItem to="/fonts" label="字体" active={isFonts} dark={dark} />
             <NavItem to="/docs" label="文档" active={isDocs} dark={dark} />
+            <a
+              href="https://fontsource.org/newsletter"
+              target="_blank"
+              rel="noreferrer"
+              className={`hidden h-9 items-center rounded-full px-3.5 text-[14px] font-medium transition-colors active:opacity-75 sm:flex sm:px-4 ${
+                dark
+                  ? "text-white/70 hover:bg-white/10 hover:text-white"
+                  : "text-ink-soft hover:bg-hover-surface hover:text-ink"
+              }`}
+            >
+              简报
+            </a>
           </nav>
           <span
             aria-hidden="true"
@@ -148,6 +160,16 @@ export function Header({ onOpenSearch }: HeaderProps) {
             title="GitHub"
           >
             <GitHubIcon size={18} />
+          </a>
+          <a
+            className={`icon-btn hidden sm:inline-flex ${dark ? "icon-btn-on-dark" : ""}`}
+            href="https://fontsource.org/support"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="支持 Fontsource"
+            title="支持 Fontsource"
+          >
+            <Heart size={17} />
           </a>
         </div>
       </div>

@@ -2,9 +2,10 @@ import { Check, Copy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { CHINESE_FONT_META } from "../data/fallbackFonts";
-import { CATEGORY_LABELS, CJK_SUBSETS } from "../data/fonts";
+import { CATEGORY_LABELS } from "../data/fonts";
 import { useCopy } from "../lib/clipboard";
 import { getBundledFont, getPreviewFamily, loadPreviewStylesheet } from "../lib/fontLoader";
+import { getDefaultPreviewSample } from "../lib/previewText";
 import type { FontListItem } from "../types/fontsource";
 
 interface FontCardProps {
@@ -12,16 +13,6 @@ interface FontCardProps {
   previewText?: string;
   previewSize?: number;
   viewMode?: "grid" | "list";
-}
-
-function isCjkFont(font: FontListItem): boolean {
-  return font.subsets.some((subset) => CJK_SUBSETS.includes(subset));
-}
-
-function defaultSample(font: FontListItem): string {
-  if (isCjkFont(font)) return "风起于青萍之末，字随心生。";
-  if (font.category === "icons") return "home search settings star";
-  return "Sphinx of black quartz";
 }
 
 export function FontCard({
@@ -58,7 +49,7 @@ export function FontCard({
     };
   }, [bundled, font.id, font.variable]);
 
-  const sample = previewText?.trim() ? previewText.trim() : defaultSample(font);
+  const sample = previewText?.trim() ? previewText.trim() : getDefaultPreviewSample(font, "short");
   const family = getPreviewFamily(font);
   const italicOnly =
     Boolean(bundled?.italicOnly) || (font.styles.length === 1 && font.styles[0] === "italic");

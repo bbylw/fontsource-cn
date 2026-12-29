@@ -363,10 +363,10 @@ export const BUNDLED_FONTS: Record<string, BundledFontInfo> = {
 };
 
 export const INITIAL_STATS: LiveStats = {
-  totalFonts: 3327,
-  variableFonts: 956,
+  totalFonts: 3344,
+  variableFonts: 961,
   cjkFonts: 63,
-  npmMonthly: "823M+",
+  npmMonthly: "830M+",
   jsdelivrMonthly: "17.1B+",
   githubStars: 6385,
 };

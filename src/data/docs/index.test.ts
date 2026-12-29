@@ -58,5 +58,14 @@ describe("docs registry and helpers", () => {
     expect(searchDocs("安装").length).toBeGreaterThan(0);
     expect(searchDocs("variable").length).toBeGreaterThan(0);
     expect(searchDocs("Vite").length).toBeGreaterThan(0);
+    expect(searchDocs("Registry").length).toBeGreaterThan(0);
+    expect(searchDocs("manifest").length).toBeGreaterThan(0);
+  });
+
+  it("includes upstream api/font-id and api/registry guides", () => {
+    const fontIdDoc = getDocByPath("api/font-id");
+    const registryDoc = getDocByPath("api/registry");
+    expect(fontIdDoc?.titleEn).toBe("Finding Font Files");
+    expect(registryDoc?.titleEn).toBe("Working with the Registry");
   });
 });

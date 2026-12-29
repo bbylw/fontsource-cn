@@ -1,4 +1,4 @@
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, Heart } from "lucide-react";
 import { Link } from "react-router";
 import { Logo } from "./Logo";
 
@@ -22,8 +22,8 @@ const COLUMNS: {
       { label: "简介", to: "/docs/getting-started/introduction" },
       { label: "安装字体", to: "/docs/getting-started/install" },
       { label: "可变字体", to: "/docs/getting-started/variable" },
-      { label: "预加载字体", to: "/docs/getting-started/preload" },
-      { label: "常见问题", to: "/docs/getting-started/faq" },
+      { label: "查找字体文件", to: "/docs/api/font-id" },
+      { label: "Registry API", to: "/docs/api/registry" },
     ],
   },
   {
@@ -42,7 +42,7 @@ const COLUMNS: {
     links: [
       { label: "GitHub", href: "https://github.com/fontsource/fontsource" },
       { label: "npm", href: "https://www.npmjs.com/org/fontsource" },
-      { label: "Fontsource API", href: "https://api.fontsource.org" },
+      { label: "API 简介", to: "/docs/api/introduction" },
       { label: "OpenAPI 文档", href: "https://api.fontsource.org/openapi.json" },
     ],
   },
@@ -50,7 +50,7 @@ const COLUMNS: {
 
 export function Footer() {
   return (
-    <footer className="grain relative overflow-hidden bg-[#171310] text-white">
+    <footer className="surface-dark grain relative overflow-hidden bg-[#171310] text-white">
       <div
         aria-hidden="true"
         className="dot-grid-dark pointer-events-none absolute inset-0 opacity-40 [mask-image:linear-gradient(to_bottom,#000,transparent_70%)]"
@@ -116,6 +116,47 @@ export function Footer() {
               ✳
             </span>
           </p>
+        </div>
+      </div>
+
+      <div className="relative z-10 border-t border-white/10">
+        <div className="wrap flex flex-col items-start justify-between gap-4 py-6 sm:flex-row sm:items-center">
+          <a
+            href="https://fontsource.org/newsletter"
+            target="_blank"
+            rel="noreferrer"
+            className="group flex flex-col gap-0.5 transition-opacity active:opacity-75"
+          >
+            <span className="text-[14px] font-bold text-white transition-colors group-hover:text-[#c9dd4b]">
+              Fontsource 简报{" "}
+              <span className="ml-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#c9dd4b]">
+                Newsletter
+              </span>
+            </span>
+            <span className="text-[13px] text-white/55">
+              每隔一周的周四，为你精选开源字体、排印工具与最新动态。
+            </span>
+          </a>
+
+          <div className="flex flex-wrap items-center gap-3 text-[13px]">
+            <a
+              href="https://fontsource.org/support"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.06] px-4 font-semibold text-white transition-colors hover:border-[#ff7a4d] hover:text-[#ff7a4d] active:opacity-80"
+            >
+              <Heart size={14} aria-hidden="true" />
+              支持 Fontsource
+            </a>
+            <a
+              href="https://fontsource.org/privacy"
+              target="_blank"
+              rel="noreferrer"
+              className="px-2 font-medium text-white/60 transition-colors hover:text-white active:opacity-75"
+            >
+              隐私政策
+            </a>
+          </div>
         </div>
       </div>
 

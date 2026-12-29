@@ -8,7 +8,7 @@ export const GETTING_STARTED_PAGES: DocPage[] = [
     title: "简介",
     titleEn: "Introduction",
     description:
-      "Fontsource 将开源字体打包为 npm 依赖。安装一个字体家族，并直接从你自己的站点提供字体文件——这就是**自托管（self-hosting）**。",
+      "Fontsource 是将开源字体逐个打包为 npm 依赖的集合。每个包都自带字体文件与 CSS，方便你在自己的网站上实现**自托管（self-hosting）**。",
     blocks: [
       { kind: "h2", text: "优势" },
       {
@@ -17,27 +17,27 @@ export const GETTING_STARTED_PAGES: DocPage[] = [
       },
       {
         kind: "p",
-        text: "从与站点相同的源提供字体，可以为浏览器省去一次额外的 DNS 查询以及与字体服务商建立连接的开销。加速幅度取决于你的站点以及字体的加载方式。",
+        text: "**自托管可以显著加快字体加载速度。** 使用 Google Fonts 时，浏览器必须先从 `fonts.googleapis.com` 拉取样式表，才知道要去 `fonts.gstatic.com` 下载哪些字体文件。将 `@font-face` 规则直接打包进自己的 CSS，可以消除[这次额外的样式表往返](https://github.com/HTTPArchive/almanac.httparchive.org/pull/607)，同时避免额外的 DNS 解析与连接建立开销。",
       },
-      { kind: "h3", text: "2. 版本控制 Version control" },
+      { kind: "h3", text: "2. 版本锁定 Version Locking" },
       {
         kind: "p",
-        text: "像管理其他依赖一样管理字体。锁定包版本，就能精确控制站点何时采用字体的更新。",
+        text: "**你可以把字体锁定到精确版本。** Google Fonts 的上游更新可能在你未重新部署的情况下直接影响线上站点——例如[一次 Montserrat 更新曾改变其字重](https://github.com/google/fonts/issues/1307)。使用 Fontsource 后，可以像管理其他 npm 依赖一样管理字体版本。",
       },
       { kind: "h3", text: "3. 隐私 Privacy" },
       {
         kind: "p",
-        text: "访客可以直接从你的站点加载字体，无需向任何第三方字体服务商发送请求。",
+        text: "当字体从你自己的域名同源提供时，**没有任何第三方字体服务商会收到访客的 IP 地址或 HTTP 请求头**。",
       },
-      { kind: "h3", text: "4. 离线 Offline" },
+      { kind: "h3", text: "4. 离线使用 Offline Use" },
       {
         kind: "p",
-        text: "当应用缓存了字体文件与样式表之后，自托管字体在离线状态下同样可以正常工作。",
+        text: "**字体支持离线加载。** 如果你在构建渐进式 Web 应用（PWA），可以将字体文件与样式表和应用的其余资源一起缓存供离线使用。",
       },
       { kind: "h3", text: "5. 更多字体 Additional Fonts" },
       {
         kind: "p",
-        text: "Fontsource 还分发来自其他项目的[开源字体](https://github.com/fontsource/font-files)，例如得意黑、霞鹜文楷与思源系列。",
+        text: "除了 Google Fonts，Fontsource 还将[来自其他开源项目的字体](https://github.com/fontsource/font-files)打包为 npm 依赖，例如得意黑、霞鹜文楷与思源系列。",
       },
       {
         kind: "note",
